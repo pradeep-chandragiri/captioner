@@ -1,0 +1,26 @@
+# Environment variables and secrets
+.env
+**/.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Virtual environments
+.venv/
+venv/
+florence_env/
+
+# Local database and user uploads
+backend/data/*.db
+backend/data/*.db-*
+backend/uploads/
+
+# Downloaded model files
+backend/florence_model/
+
+# Local development files
+.DS_Store
+Thumbs.db

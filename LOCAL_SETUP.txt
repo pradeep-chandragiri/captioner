@@ -1,0 +1,11 @@
+to start florence model
+------------------------
+florence_env\Scripts\activate
+python florence_service.py
+
+
+
+to start flask
+------------------------
+.venv\Scripts\activate
+python run.py

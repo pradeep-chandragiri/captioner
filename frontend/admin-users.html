@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>User management | Captioner Admin</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+  <link href="css/dashboard.css" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .admin-main {
+      max-width: 1180px;
+    }
+
+    .admin-nav {
+      scrollbar-width: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .admin-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .admin-nav a {
+      display: inline-flex;
+      align-items: center;
+      padding: .75rem .15rem;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+
+    .admin-nav a:hover,
+    .admin-nav a[aria-current="page"] {
+      color: var(--text);
+    }
+
+    .admin-nav a[aria-current="page"] {
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -.04em;
+    }
+
+    .admin-heading {
+      margin-bottom: 28px;
+    }
+
+    .admin-heading h1 {
+      font-size: 36px;
+      line-height: 1.15;
+      font-weight: 600;
+      letter-spacing: -.045em;
+    }
+
+    .admin-heading p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .admin-card {
+      padding: 24px;
+      border-radius: var(--radius-lg);
+    }
+
+    .admin-card-header {
+      margin-bottom: 22px;
+    }
+
+    .admin-section-title {
+      font-size: 21px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -.035em;
+    }
+
+    .admin-section-description {
+      margin-top: 5px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .user-count {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    .user-toolbar {
+      margin-bottom: 20px;
+    }
+
+    .user-search,
+    .user-filter {
+      min-height: 44px;
+      font-size: 14px;
+      border-radius: var(--radius);
+    }
+
+    .user-search {
+      min-width: 220px;
+    }
+
+    .user-filter {
+      min-width: 135px;
+    }
+
+    .history-table {
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .history-table th {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .history-table td {
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 14px 12px;
+    }
+
+    .empty-message {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .user-dialog {
+      width: 100%;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .15);
+    }
+
+    .user-dialog::backdrop {
+      background: rgba(0, 0, 0, .35);
+      backdrop-filter: blur(4px);
+    }
+
+    .user-dialog h2 {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -.025em;
+    }
+
+    .user-dialog p {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .user-dialog .btn {
+      font-size: 14px;
+      font-weight: 500;
+      min-height: 40px;
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 576px) {
+      .admin-card {
+        padding: 17px;
+      }
+
+      .admin-heading h1 {
+        font-size: 30px;
+      }
+
+      .admin-section-title {
+        font-size: 19px;
+      }
+
+      .user-search {
+        min-width: 100%;
+      }
+
+      .user-filter {
+        width: 100%;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 12px 10px;
+      }
+
+      .user-dialog {
+        padding: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar sticky-top">
+    <div class="container">
+
+      <div class="d-flex justify-content-between align-items-center">
+        <a class="brand text-decoration-none" href="admin-dashboard.html">
+          Captioner
+          <span class="text-soft fw-normal">/ Admin</span>
+        </a>
+
+        <button
+          class="nav-icon"
+          id="logout"
+          type="button"
+          aria-label="Log out"
+          title="Log out"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="admin-nav d-flex gap-4 overflow-auto text-nowrap" aria-label="Admin">
+        <a href="admin-dashboard.html">Overview</a>
+        <a href="admin-users.html" aria-current="page">Users</a>
+        <a href="admin-images.html">Images</a>
+        <a href="admin-history.html">History</a>
+        <a href="admin-datasets.html">Datasets</a>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="container admin-main py-4">
+
+    <div class="alert d-none py-2 small" id="alert" role="alert"></div>
+
+    <section class="box tile admin-card">
+
+      <div class="admin-card-header">
+        <div class="admin-heading mb-0">
+          <span class="eyebrow">ADMINISTRATION</span>
+
+          <h1>User management</h1>
+
+          <p>Manage registered users and their account access.</p>
+        </div>
+
+        <p class="user-count mb-0" id="count" aria-live="polite"></p>
+      </div>
+
+      <div class="user-toolbar d-flex flex-wrap gap-2">
+
+        <input
+          class="form-control user-search flex-grow-1"
+          id="search"
+          type="search"
+          placeholder="Search by email"
+          aria-label="Search by email"
+        >
+
+        <select
+          class="form-select user-filter w-auto"
+          id="filter"
+          aria-label="Filter by status"
+        >
+          <option value="all">All users</option>
+          <option value="active">Active</option>
+          <option value="blocked">Blocked</option>
+        </select>
+
+      </div>
+
+      <div class="table-responsive">
+
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th scope="col">Email</th>
+              <th scope="col">Status</th>
+              <th scope="col">Captions</th>
+              <th scope="col">Joined</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="rows"></tbody>
+        </table>
+
+      </div>
+
+      <p class="empty-message mt-3 mb-0" id="empty" hidden>
+        No users found.
+      </p>
+
+    </section>
+
+  </main>
+
+  <dialog
+    class="box user-dialog"
+    id="dialog"
+    aria-labelledby="dialogTitle"
+    style="max-width: min(360px, 92vw); color: var(--text);"
+  >
+
+    <form method="dialog">
+
+      <h2 class="mb-2" id="dialogTitle"></h2>
+
+      <p class="text-soft text-break mb-4" id="dialogText"></p>
+
+      <div class="d-flex justify-content-end gap-2">
+
+        <button class="btn btn-outline" value="cancel" autofocus>
+          Cancel
+        </button>
+
+        <button class="btn btn-accent" value="confirm" id="dialogConfirm">
+        </button>
+
+      </div>
+
+    </form>
+
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin-users.js"></script>
+
+</body>
+</html>

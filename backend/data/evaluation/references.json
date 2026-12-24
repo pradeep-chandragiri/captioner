@@ -1,0 +1,29 @@
+{
+  "samples": [
+    {
+      "image": "event.jpg",
+      "references": [
+        "A bearded man wearing a white hoodie smiles during an event while another person stands in the foreground."
+      ],
+      "objects": [
+        "man",
+        "hoodie",
+        "person",
+        "event"
+      ]
+    },
+    {
+      "image": "football.jpg",
+      "references": [
+        "A young soccer player wearing a green uniform plays with an orange and blue football on a grassy field."
+      ],
+      "objects": [
+        "child",
+        "player",
+        "football",
+        "grass",
+        "field"
+      ]
+    }
+  ]
+}

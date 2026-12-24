@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Admin Dashboard | Captioner</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+  <link href="css/dashboard.css" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+  }
+
+  .admin-main {
+    max-width: 1180px;
+  }
+
+  /* Navigation */
+  .admin-nav {
+    scrollbar-width: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .admin-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: .75rem .15rem;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color .2s ease;
+  }
+
+  .admin-nav a:hover,
+  .admin-nav a[aria-current="page"] {
+    color: var(--text);
+  }
+
+  .admin-nav a[aria-current="page"] {
+    font-weight: 600;
+    border-bottom-color: var(--accent);
+  }
+
+  /* Brand */
+  .brand {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -.04em;
+  }
+
+  /* Page heading */
+  .admin-heading {
+    margin-bottom: 32px;
+  }
+
+  .admin-heading h1 {
+    font-size: 36px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -.045em;
+  }
+
+  .admin-heading .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .1em;
+  }
+
+  /* Cards */
+  .admin-card {
+    padding: 24px;
+  }
+
+  .admin-card-header {
+    margin-bottom: 22px;
+  }
+
+  .admin-section-title {
+    font-size: 21px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -.035em;
+  }
+
+  .admin-section-description {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Metrics */
+  .metrics dd {
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -.045em;
+  }
+
+  .metrics dt {
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  /* Hardware */
+  .hardware-item {
+    height: 100%;
+    padding: 18px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .hardware-item .small {
+    font-size: 12px;
+  }
+
+  .hardware-item .fw-semibold {
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* Training form */
+  .admin-form {
+    padding: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .admin-form h3 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+  }
+
+  .form-label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .form-control,
+  .form-select {
+    min-height: 44px;
+    font-size: 14px;
+    border-radius: var(--radius);
+  }
+
+  .btn {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Tables */
+  .training-table {
+    min-width: 850px;
+  }
+
+  .history-table {
+    font-size: 14px;
+  }
+
+  .history-table th {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .history-table th,
+  .history-table td {
+    padding: 13px 12px;
+    vertical-align: middle;
+  }
+
+  /* Supporting information */
+  .admin-note {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Mobile */
+  @media (max-width: 576px) {
+    .admin-card {
+      padding: 17px;
+    }
+
+    .admin-heading {
+      margin-bottom: 24px;
+    }
+
+    .admin-heading h1 {
+      font-size: 30px;
+    }
+
+    .admin-section-title {
+      font-size: 19px;
+    }
+
+    .admin-form {
+      padding: 15px;
+    }
+
+    .metrics dd {
+      font-size: 26px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="topbar sticky-top">
+    <div class="container">
+
+      <div class="d-flex justify-content-between align-items-center py-2">
+
+        <a class="brand" href="admin-dashboard.html">
+          Captioner
+          <span class="small text-soft fw-normal">/ Admin</span>
+        </a>
+
+        <button
+          class="nav-icon"
+          id="logout"
+          type="button"
+          aria-label="Log out"
+          title="Log out"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>
+          </svg>
+        </button>
+
+      </div>
+
+      <!-- ADMIN NAVIGATION -->
+      <nav
+        class="admin-nav d-flex gap-4 overflow-auto text-nowrap"
+        aria-label="Admin navigation"
+      >
+        <a href="admin-dashboard.html" aria-current="page">Overview</a>
+        <a href="admin-users.html">Users</a>
+        <a href="admin-images.html">Images</a>
+        <a href="admin-history.html">History</a>
+        <a href="admin-datasets.html">Datasets</a>
+      </nav>
+
+    </div>
+  </header>
+
+
+  <!-- MAIN CONTENT -->
+  <main class="container admin-main py-4">
+
+    <!-- PAGE HEADING -->
+    <section class="admin-heading">
+
+      <p class="eyebrow text-soft mb-2">
+        ADMINISTRATION
+      </p>
+
+      <h1 class="mb-2">
+        Overview
+      </h1>
+
+      <p class="admin-section-description mb-0">
+        Manage your platform, monitor activity, and oversee model training.
+      </p>
+
+    </section>
+
+
+    <!-- GLOBAL ALERT -->
+    <div
+      class="alert alert-danger py-2 small mb-3 d-none"
+      id="alert"
+      role="alert"
+    ></div>
+
+
+    <!-- OVERVIEW -->
+    <section class="box admin-card mb-3">
+
+      <div class="admin-card-header d-flex justify-content-between align-items-start gap-3">
+
+        <div>
+          <h2 class="admin-section-title mb-1">
+            Platform overview
+          </h2>
+
+          <p class="admin-section-description mb-0">
+            A summary of platform activity and usage.
+          </p>
+        </div>
+
+        <span class="admin-note text-end" id="note"></span>
+
+      </div>
+
+      <dl class="metrics" id="stats"></dl>
+
+    </section>
+
+
+    <!-- RECENT CAPTIONS -->
+    <section class="box admin-card mb-3">
+
+      <div class="admin-card-header">
+
+        <h2 class="admin-section-title mb-1">
+          Recent captions
+        </h2>
+
+        <p class="admin-section-description mb-0">
+          Recently generated captions across the platform.
+        </p>
+
+      </div>
+
+      <div class="table-responsive">
+
+        <table class="history-table">
+
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">Caption</th>
+              <th scope="col">Date</th>
+            </tr>
+          </thead>
+
+          <tbody id="captions"></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+    <!-- HARDWARE READINESS -->
+    <section class="box admin-card mb-3">
+
+      <div class="admin-card-header d-flex justify-content-between align-items-center gap-3">
+
+        <div>
+          <h2 class="admin-section-title mb-1">
+            Hardware readiness
+          </h2>
+
+          <p class="admin-section-description mb-0">
+            Available hardware for model training.
+          </p>
+        </div>
+
+        <span
+          id="hardwareStatus"
+          class="badge bg-secondary"
+        >
+          Checking...
+        </span>
+
+      </div>
+
+
+      <div class="row g-3">
+
+        <div class="col-md-4">
+          <div class="hardware-item">
+
+            <div class="small text-soft">
+              CUDA Availability
+            </div>
+
+            <div class="fw-semibold" id="cudaStatus">
+              Checking...
+            </div>
+
+          </div>
+        </div>
+
+
+        <div class="col-md-4">
+          <div class="hardware-item">
+
+            <div class="small text-soft">
+              GPU Name
+            </div>
+
+            <div class="fw-semibold" id="gpuName">
+              Checking...
+            </div>
+
+          </div>
+        </div>
+
+
+        <div class="col-md-4">
+          <div class="hardware-item">
+
+            <div class="small text-soft">
+              Free GPU Memory
+            </div>
+
+            <div class="fw-semibold" id="gpuMemory">
+              Checking...
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+
+      <div
+        class="admin-note mt-3"
+        id="hardwareMessage"
+        role="status"
+      >
+        Checking hardware...
+      </div>
+
+    </section>
+
+
+    <!-- MODEL TRAINING -->
+    <section class="box admin-card mb-4">
+
+      <div class="admin-card-header d-flex justify-content-between align-items-center gap-3">
+
+        <div>
+          <h2 class="admin-section-title mb-1">
+            Model training
+          </h2>
+
+          <p class="admin-section-description mb-0">
+            Configure and monitor BLIP training jobs.
+          </p>
+        </div>
+
+        <button
+          class="btn btn-outline btn-sm"
+          id="refreshTraining"
+          type="button"
+        >
+          Refresh
+        </button>
+
+      </div>
+
+
+      <!-- TRAINING CONFIGURATION -->
+      <div class="admin-form mb-4">
+
+        <h3 class="mb-1">
+          New training job
+        </h3>
+
+        <p class="admin-section-description mb-3">
+          Choose a dataset and configure the training duration.
+        </p>
+
+
+        <div class="row g-3">
+
+          <div class="col-md-5">
+
+            <label
+              for="trainingDataset"
+              class="form-label"
+            >
+              Select dataset
+            </label>
+
+            <select
+              class="form-select"
+              id="trainingDataset"
+            >
+              <option value="">Loading datasets...</option>
+            </select>
+
+          </div>
+
+
+          <div class="col-md-3">
+
+            <label
+              for="trainingEpochs"
+              class="form-label"
+            >
+              Epochs
+            </label>
+
+            <input
+              type="number"
+              class="form-control"
+              id="trainingEpochs"
+              min="1"
+              max="20"
+              value="3"
+            >
+
+          </div>
+
+
+          <div class="col-md-4 d-flex align-items-end">
+
+            <button
+              class="btn btn-accent w-100"
+              id="createTraining"
+              type="button"
+            >
+              Create training job
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- TRAINING JOBS -->
+      <div class="mb-3">
+
+        <h3 class="admin-section-title mb-1">
+          Training jobs
+        </h3>
+
+        <p class="admin-section-description mb-0">
+          Track progress and monitor training results.
+        </p>
+
+      </div>
+
+
+      <div class="table-responsive">
+
+        <table class="history-table training-table">
+
+          <thead>
+            <tr>
+              <th scope="col">Job ID</th>
+              <th scope="col">Dataset</th>
+              <th scope="col">Status</th>
+              <th scope="col">Progress</th>
+              <th scope="col">Epoch</th>
+              <th scope="col">Training Loss</th>
+              <th scope="col">Validation Loss</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="trainingJobs">
+
+            <tr>
+              <td colspan="8" class="text-center text-soft py-4">
+                Loading training jobs...
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- SCRIPTS -->
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+
+</body>
+</html>

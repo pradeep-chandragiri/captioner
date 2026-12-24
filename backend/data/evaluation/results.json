@@ -1,0 +1,156 @@
+{
+  "metrics": {
+    "bleu1": 0.2645901959682594,
+    "bleu4": 0.05980501079486616,
+    "meteor": 0.33850652271704895,
+    "rougeL": 0.3851851851851852,
+    "cider": 0.5763348667586895
+  },
+  "confusion": {
+    "labels": [
+      "child",
+      "event",
+      "field",
+      "football",
+      "grass",
+      "hoodie",
+      "man",
+      "person",
+      "player"
+    ],
+    "columns": [
+      "child",
+      "event",
+      "field",
+      "football",
+      "grass",
+      "hoodie",
+      "man",
+      "person",
+      "player",
+      "missed"
+    ],
+    "matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "sample_count": 2,
+  "evaluated_at": "2026-12-23T12:16:10",
+  "captions": [
+    {
+      "image": "event.jpg",
+      "caption": "a man with a beard smiles at the camera"
+    },
+    {
+      "image": "football.jpg",
+      "caption": "a young boy kicking a soccer ball on a soccer field"
+    }
+  ]
+}

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <meta name="description" content="Transform your images into meaningful captions using AI-powered image captioning.">
+
+  <meta name="theme-color" content="#f5f5f7">
+
+  <title>Captioner — See your images in words.</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --apple-bg: #f5f5f7;
+      --apple-text: #1d1d1f;
+      --apple-muted: #86868b;
+      --apple-blue: #0071e3;
+    }
+
+    body {
+      background: var(--apple-bg);
+      color: var(--apple-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      padding: 0;
+      background: rgba(255, 255, 255, .82);
+      border-bottom: 1px solid rgba(0, 0, 0, .08);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    .apple-nav {
+      min-height: 54px;
+      max-width: 1100px;
+    }
+
+    .brand {
+      color: var(--apple-text);
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -.5px;
+    }
+
+    .brand:hover {
+      color: var(--apple-text);
+    }
+
+    .nav-login {
+      color: var(--apple-blue);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-login:hover {
+      color: #005bb5;
+    }
+
+    .hero {
+      max-width: 1200px;
+      margin: auto;
+      padding: 100px 24px 85px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin-bottom: 18px;
+      color: var(--apple-muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      max-width: 850px;
+      margin: 0 auto 22px;
+      font-size: clamp(44px, 7vw, 78px);
+      font-weight: 600;
+      letter-spacing: -.035em;
+      line-height: 1.04;
+    }
+
+    .hero h1 span {
+      color: var(--apple-blue);
+    }
+
+    .hero-description {
+      max-width: 620px;
+      margin: 0 auto 30px;
+      color: var(--apple-muted);
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.55;
+      letter-spacing: -.25px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .primary-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 23px;
+      background: var(--apple-blue);
+      color: #fff;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 500;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .primary-link:hover {
+      background: #0077ed;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .secondary-link {
+      color: var(--apple-blue);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .secondary-link:hover {
+      text-decoration: underline;
+    }
+
+    .product-section {
+      max-width: 1050px;
+      margin: 0 auto 90px;
+      padding: 0 24px;
+    }
+
+    .product-window {
+      overflow: hidden;
+      padding: 12px;
+      background: rgba(255, 255, 255, .75);
+      border: 1px solid rgba(0, 0, 0, .07);
+      border-radius: 24px;
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, .07),
+        0 2px 8px rgba(0, 0, 0, .03);
+    }
+
+    .window-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 17px;
+    }
+
+    .window-title {
+      color: var(--apple-text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .window-status {
+      color: var(--apple-muted);
+      font-size: 12px;
+    }
+
+    .preview-content {
+      padding: 25px;
+      background: #f5f5f7;
+      border-radius: 16px;
+    }
+
+    .preview-image {
+      min-height: 330px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(145deg, #e8edf5, #dce5f2);
+      border-radius: 13px;
+    }
+
+    .preview-image svg {
+      width: 90px;
+      height: 90px;
+      fill: none;
+      stroke: #8b9cb5;
+      stroke-width: 1.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .caption-result {
+      padding: 22px 5px 5px;
+    }
+
+    .caption-result small {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--apple-muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .caption-result p {
+      margin: 0;
+      color: var(--apple-text);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -.35px;
+    }
+
+    .features {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 0 24px 100px;
+    }
+
+    .features-heading {
+      margin-bottom: 38px;
+      text-align: center;
+    }
+
+    .features-heading h2 {
+      margin-bottom: 10px;
+      font-size: clamp(30px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -.045em;
+    }
+
+    .features-heading p {
+      color: var(--apple-muted);
+      font-size: 16px;
+    }
+
+    .feature-card {
+      height: 100%;
+      padding: 30px 26px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, .04);
+      border-radius: 18px;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, .06);
+    }
+
+    .feature-number {
+      margin-bottom: 25px;
+      color: var(--apple-blue);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .feature-card h3 {
+      margin-bottom: 10px;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -.5px;
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: var(--apple-muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .bottom-cta {
+      padding: 65px 24px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .bottom-cta h2 {
+      margin-bottom: 12px;
+      font-size: clamp(30px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -.045em;
+    }
+
+    .bottom-cta p {
+      margin-bottom: 25px;
+      color: var(--apple-muted);
+      font-size: 16px;
+    }
+
+    footer {
+      padding: 22px 24px;
+      background: #f5f5f7;
+      border-top: 1px solid rgba(0, 0, 0, .07);
+      color: var(--apple-muted);
+      font-size: 12px;
+    }
+
+    footer a {
+      color: var(--apple-muted);
+    }
+
+    footer a:hover {
+      color: var(--apple-text);
+    }
+
+    @media (max-width: 767px) {
+      .hero {
+        padding: 75px 20px 60px;
+      }
+
+      .product-section {
+        margin-bottom: 65px;
+        padding: 0 15px;
+      }
+
+      .preview-content {
+        padding: 13px;
+      }
+
+      .preview-image {
+        min-height: 220px;
+      }
+
+      .caption-result p {
+        font-size: 16px;
+      }
+
+      .features {
+        padding-bottom: 65px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 {
+        font-size: 43px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        gap: 17px;
+      }
+
+      .primary-link {
+        justify-content: center;
+        width: 100%;
+        max-width: 230px;
+      }
+
+      .window-header {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body class="d-flex flex-column">
+
+  <header class="topbar sticky-top">
+    <nav class="apple-nav container d-flex justify-content-between align-items-center">
+      <a class="brand" href="index.html">Captioner</a>
+      <a class="nav-login" href="login.html">Log in</a>
+    </nav>
+  </header>
+
+  <main class="flex-grow-1">
+
+    <section class="hero">
+
+      <p class="eyebrow">AI-powered image captioning</p>
+
+      <h1>
+        Every picture has a story.
+        <span>Let AI tell it.</span>
+      </h1>
+
+      <p class="hero-description">
+        Turn your images into meaningful descriptions.
+        Upload a photo, discover its caption, and keep
+        your creations in one place.
+      </p>
+
+      <div class="hero-actions">
+        <a class="primary-link" href="register.html">
+          Get started <span aria-hidden="true">→</span>
+        </a>
+
+        <a class="secondary-link" href="login.html">
+          Already have an account? Log in
+        </a>
+      </div>
+
+    </section>
+
+
+    <section class="product-section" aria-label="Captioner preview">
+
+      <div class="product-window">
+
+        <div class="window-header">
+
+          <span class="window-title">Captioner Studio</span>
+
+          <span class="window-status">Example preview</span>
+
+        </div>
+
+        <div class="preview-content">
+
+          <div class="preview-image">
+
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <circle cx="8.5" cy="9.5" r="1.5"/>
+              <path d="m4 18 5-5 4 4 3-3 4 4"/>
+            </svg>
+
+          </div>
+
+          <div class="caption-result">
+
+            <small>Generated caption</small>
+
+            <p>A dog is playing with a ball in the park.</p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <section class="features">
+
+      <div class="features-heading">
+
+        <h2>Simple by design.</h2>
+
+        <p>Everything you need for image caption generation.</p>
+
+      </div>
+
+      <div class="row g-3">
+
+        <div class="col-md-4">
+
+          <article class="feature-card">
+
+            <div class="feature-number">01 — UPLOAD</div>
+
+            <h3>Your images, effortlessly.</h3>
+
+            <p>
+              Select an image and upload it through a
+              simple, intuitive interface.
+            </p>
+
+          </article>
+
+        </div>
+
+        <div class="col-md-4">
+
+          <article class="feature-card">
+
+            <div class="feature-number">02 — GENERATE</div>
+
+            <h3>AI does the describing.</h3>
+
+            <p>
+              Use BLIP image captioning technology
+              to generate natural-language descriptions.
+            </p>
+
+          </article>
+
+        </div>
+
+        <div class="col-md-4">
+
+          <article class="feature-card">
+
+            <div class="feature-number">03 — ORGANIZE</div>
+
+            <h3>Your captions, together.</h3>
+
+            <p>
+              Revisit your generated captions through
+              your personal caption history.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <section class="bottom-cta">
+
+      <h2>Ready to give your images a voice?</h2>
+
+      <p>Start creating meaningful captions with Captioner.</p>
+
+      <a class="primary-link" href="register.html">
+        Create your account <span aria-hidden="true">→</span>
+      </a>
+
+    </section>
+
+  </main>
+
+
+  <footer>
+
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+
+      <span>© 2026 Captioner. All rights reserved.</span>
+
+      <a href="admin-login.html">Administrator access</a>
+
+    </div>
+
+  </footer>
+
+</body>
+
+</html>
