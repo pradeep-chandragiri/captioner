@@ -3,467 +3,211 @@
 
   const { API_BASE, ENDPOINTS } = window.APP_CONFIG;
   const $ = id => document.getElementById(id);
+  const colors = ['#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f', '#ff9f0a'];
+  const metricList = [
+    ['caption_word_count', 'Words'],
+    ['detected_object_count', 'Detected'],
+    ['mentioned_object_count', 'Mentioned'],
+    ['unmentioned_object_count', 'Missed'],
+    ['object_mention_coverage', 'Coverage']
+  ];
+  let points = [];
 
-  const element = (tag, text) => {
+  const element = (tag, text, className) => {
     const node = document.createElement(tag);
-
-    if (text !== undefined) {
-      node.textContent = text;
-    }
-
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
     return node;
   };
 
-  const getJson = async endpoint => {
-    const response = await fetch(API_BASE + endpoint, {
-      credentials: 'same-origin'
-    });
+  const groupBy = (items, key) => items.reduce((groups, item) => {
+    const name = item[key] || 'Unknown';
+    groups.set(name, [...(groups.get(name) || []), item]);
+    return groups;
+  }, new Map());
 
+  const getJson = async endpoint => {
+    const response = await fetch(API_BASE + endpoint, { credentials: 'same-origin' });
     if (response.status === 401) {
       window.location.assign('login.html');
       throw new Error('Authentication required');
     }
-
     const data = await response.json().catch(() => ({}));
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || 'Request failed');
-    }
-
+    if (!response.ok || !data.success) throw new Error(data.message || 'Request failed');
     return data;
   };
 
-  // --------------------------------------------------
-  // IMAGE-SPECIFIC METRICS
-  // --------------------------------------------------
+  const drawChart = () => {
+    const chart = $('metricsChart');
+    const w = chart.clientWidth, h = chart.clientHeight;
+    if (!points.length || !w) {
+      chart.innerHTML = '';
+      return;
+    }
+
+    const top = Math.max(1, ...points.filter(p => !p.percent).map(p => p.value));
+    const dots = points.map((p, i) => ({
+      ...p,
+      x: (i + 0.5) * w / points.length,
+      y: 50 + (1 - p.value / (p.percent ? 100 : top)) * (h - 90)
+    }));
+    const line = dots.map((p, i) => {
+      if (!i) return `M${p.x} ${p.y}`;
+      const q = dots[i - 1], mid = (q.x + p.x) / 2;
+      return `C${mid} ${q.y} ${mid} ${p.y} ${p.x} ${p.y}`;
+    }).join('');
+    const first = dots[0], last = dots[dots.length - 1];
+    const stops = colors.map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join('');
+
+    chart.innerHTML = `<svg viewBox="0 0 ${w} ${h}">
+      <defs>
+        <linearGradient id="hue" gradientUnits="userSpaceOnUse" x1="${first.x}" y1="0" x2="${last.x + 1}" y2="0">${stops}</linearGradient>
+        <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="soft" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h - 34}" fill="url(#fade)"/></mask>
+      </defs>
+      <path d="${line}L${last.x} ${h - 34}L${first.x} ${h - 34}Z" fill="url(#hue)" mask="url(#soft)"/>
+      <path class="line" d="${line}" fill="none" stroke="url(#hue)" stroke-width="11" stroke-linecap="round"/>
+      <path d="${line}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round" transform="translate(0 -2)"/>
+      ${dots.map((p, i) => `
+        <circle cx="${p.x}" cy="${p.y}" r="8" fill="#fff" stroke="${colors[i]}" stroke-width="4"/>
+        <text class="value" x="${p.x}" y="${p.y - 22}" text-anchor="middle">${p.text}</text>
+        <text class="name" x="${p.x}" y="${h - 8}" text-anchor="middle">${p.label}</text>`).join('')}
+    </svg>`;
+  };
 
   const renderMetrics = evaluation => {
-
-    const container = $('metrics');
-    const note = $('metricsNote');
-
-    container.replaceChildren();
+    const list = $('metrics');
+    list.replaceChildren();
+    points = [];
 
     if (!evaluation || !evaluation.available) {
-
-      note.textContent =
-        'Generate a caption to see image-specific evaluation results.';
-
+      $('metricsNote').textContent = 'Upload a photo to see its results.';
+      drawChart();
       return;
     }
 
     const metrics = evaluation.metrics || {};
-
-    const names = {
-      caption_word_count: 'Caption Words',
-      detected_object_count: 'Detected Objects',
-      mentioned_object_count: 'Objects Mentioned',
-      unmentioned_object_count: 'Objects Not Mentioned',
-      object_mention_coverage: 'Object Mention Coverage'
-    };
-
-    Object.entries(names).forEach(([key, label]) => {
-
-      const card = element('div');
-
-      const value = metrics[key];
-
-      let formatted = 'N/A';
-
-      if (Number.isFinite(value)) {
-
-        formatted = key === 'object_mention_coverage'
-          ? `${value.toFixed(2)}%`
-          : String(value);
-
-      }
-
-      card.append(
-        element('dt', label),
-        element('dd', formatted)
-      );
-
-      container.append(card);
-
+    points = metricList.map(([key, label]) => {
+      const percent = key === 'object_mention_coverage';
+      const found = Number.isFinite(metrics[key]);
+      const value = found ? metrics[key] : 0;
+      const text = !found ? 'N/A' : percent ? `${Math.round(value)}%` : String(value);
+      list.append(element('dt', label), element('dd', text));
+      return { label, value, text, percent };
     });
 
-    note.textContent =
-      evaluation.notice ||
-      'Metrics are calculated from the currently uploaded image.';
+    $('metricsNote').textContent = evaluation.notice || 'Calculated from the current photo.';
+    drawChart();
   };
 
-
-  // --------------------------------------------------
-  // IMAGE-SPECIFIC OBJECT COMPARISON MATRIX
-  // --------------------------------------------------
-
   const renderMatrix = evaluation => {
-
     const table = $('matrix');
-
     table.replaceChildren();
 
     const matrix = evaluation?.confusion_matrix;
+    const objects = evaluation?.available && Array.isArray(matrix?.objects) ? matrix.objects : null;
 
-    if (
-      !evaluation ||
-      !evaluation.available ||
-      !matrix ||
-      !Array.isArray(matrix.objects)
-    ) {
-
+    if (!objects || !objects.length) {
       const row = element('tr');
-
-      const cell = element(
-        'td',
-        'Generate a caption to see the object comparison matrix.'
-      );
-
-      cell.colSpan = 4;
-
-      row.append(cell);
+      row.append(element('td', objects ? 'No objects were detected in this image.' : 'Upload a photo to see object coverage.'));
       table.append(row);
-
       return;
     }
-
-    // Matrix heading.
-
-    const heading = element('tr');
-
-    const headingCell = element(
-      'th',
-      'Uploaded Image: Object-Caption Comparison'
-    );
-
-    headingCell.colSpan = 4;
-
-    heading.append(headingCell);
 
     const header = element('tr');
+    header.append(...['Object', 'Count', 'In caption'].map(label => element('th', label)));
+    table.append(header);
 
-    [
-      'Detected Object',
-      'Detected',
-      'Mentioned in Caption',
-      'Result'
-    ].forEach(label => {
-
-      header.append(
-        element('th', label)
-      );
-
-    });
-
-    table.append(heading, header);
-
-    if (!matrix.objects.length) {
-
+    groupBy(objects, 'object').forEach((group, name) => {
+      const mentioned = group.some(item => item.mentioned_in_caption);
       const row = element('tr');
-
-      const cell = element(
-        'td',
-        'No objects were detected in this image.'
-      );
-
-      cell.colSpan = 4;
-
-      row.append(cell);
+      const status = element('td');
+      status.append(element('span', mentioned ? 'Mentioned' : 'Not mentioned', mentioned ? 'badge-match' : 'badge-miss'));
+      row.append(element('td', name), element('td', `×${group.length}`), status);
       table.append(row);
-
-      return;
-    }
-
-    matrix.objects.forEach(object => {
-
-      const row = element('tr');
-
-      row.append(
-        element('td', object.object || 'Unknown'),
-        element('td', 'Yes'),
-        element(
-          'td',
-          object.mentioned_in_caption ? 'Yes' : 'No'
-        ),
-        element(
-          'td',
-          object.result || 'Not evaluated'
-        )
-      );
-
-      table.append(row);
-
     });
-
-    // Summary.
-
-    const summary = element('tr');
-
-    const summaryCell = element(
-      'td',
-      `Matched: ${matrix.true_positive ?? 0} | Not mentioned: ${matrix.false_negative ?? 0}`
-    );
-
-    summaryCell.colSpan = 4;
-
-    summary.append(summaryCell);
-
-    table.append(summary);
-
   };
-
-
-  // --------------------------------------------------
-  // DETECTED OBJECTS
-  // --------------------------------------------------
 
   const renderObjectAnalysis = analysis => {
-
     const note = $('objectNote');
-    const results = $('objectResults');
     const list = $('objectList');
-
-    results.hidden = true;
     list.replaceChildren();
+    $('objectResults').hidden = true;
+    note.hidden = false;
 
     if (!analysis) {
-
-      note.textContent =
-        'Generate a caption to see detected objects.';
-
-      note.hidden = false;
-
+      note.textContent = 'Upload a photo to see detected objects.';
       return;
     }
-
     if (!analysis.available) {
-
-      note.textContent =
-        analysis.message || 'Object detection is unavailable.';
-
-      note.hidden = false;
-
+      note.textContent = analysis.message || 'Object detection is unavailable.';
       return;
     }
 
-    const objects = Array.isArray(analysis.objects)
-      ? analysis.objects
-      : [];
+    const objects = Array.isArray(analysis.objects) ? analysis.objects : [];
+    if (!objects.length) {
+      note.textContent = 'No objects were detected in this image.';
+      return;
+    }
 
     note.hidden = true;
-    results.hidden = false;
-
-    $('objectCount').textContent =
-      String(analysis.object_count ?? objects.length);
-
-    if (!objects.length) {
-
-      list.append(
-        element(
-          'p',
-          'No objects were detected in this image.'
-        )
-      );
-
-      return;
-    }
-
-    objects.forEach((object, index) => {
-
-      const card = element('div');
-
-      card.className = 'object-item mb-3';
-
-      const label = element(
-        'p',
-        `${index + 1}. ${object.label || 'Unknown object'}`
-      );
-
-      label.className = 'fw-medium mb-1';
-
-      card.append(label);
-
-      if (
-        Array.isArray(object.bbox) &&
-        object.bbox.length === 4
-      ) {
-
-        const [x1, y1, x2, y2] = object.bbox;
-
-        const coordinates = element(
-          'p',
-          `Bounding box: (${Number(x1).toFixed(1)}, ${Number(y1).toFixed(1)}) – (${Number(x2).toFixed(1)}, ${Number(y2).toFixed(1)})`
-        );
-
-        coordinates.className =
-          'small text-soft mb-0';
-
-        card.append(coordinates);
-
-      }
-
-      list.append(card);
-
+    $('objectResults').hidden = false;
+    $('objectCount').textContent = String(analysis.object_count ?? objects.length);
+    groupBy(objects, 'label').forEach((group, name) => {
+      list.append(element('div', group.length > 1 ? `${name} ×${group.length}` : name, 'object-item'));
     });
-
-    if (analysis.image_width && analysis.image_height) {
-
-      list.append(
-        element(
-          'p',
-          `Image dimensions: ${analysis.image_width} × ${analysis.image_height} pixels`
-        )
-      );
-
-    }
-
   };
 
-
-  // --------------------------------------------------
-  // CAPTION HISTORY ROW
-  // --------------------------------------------------
-
-  const historyRow = ({
-    caption,
-    image,
-    createdAt
-  }) => {
-
-    const row = element('tr');
-
-    const thumb = element(
-      image ? 'img' : 'span'
-    );
-
-    thumb.className = 'thumb';
-
+  const historyRow = ({ caption, image, createdAt }) => {
+    const card = element('article', undefined, 'history-card');
+    const photo = element(image ? 'img' : 'span', undefined, 'photo');
     if (image) {
-
-      thumb.src = image;
-      thumb.alt = '';
-
+      photo.src = image;
+      photo.alt = '';
+      photo.loading = 'lazy';
     }
-
-    const first = element('td');
-
-    first.append(thumb);
 
     const date = new Date(createdAt);
+    const time = element('time', `${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`);
+    time.dateTime = createdAt;
 
-    row.append(
-      first,
-      element('td', caption),
-      element(
-        'td',
-        date.toLocaleDateString(undefined, {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric'
-        })
-      ),
-      element(
-        'td',
-        date.toLocaleTimeString(undefined, {
-          hour: '2-digit',
-          minute: '2-digit'
-        })
-      )
-    );
+    const text = element('p', caption);
+    text.title = caption;
 
-    return row;
-
+    const body = element('div', undefined, 'body');
+    body.append(text, time);
+    card.append(photo, body);
+    return card;
   };
 
-
-  // --------------------------------------------------
-  // RECEIVE NEW CAPTION RESULTS
-  // --------------------------------------------------
-
-  document.addEventListener(
-    'caption:created',
-    event => {
-
-      const data = event.detail;
-
-      // Update caption history.
-
-      $('historyEmpty').hidden = true;
-
-      $('historyBody').prepend(
-        historyRow(data)
-      );
-
-      // Update image-specific metrics.
-
-      renderMetrics(data.imageEvaluation);
-
-      // Update image-specific comparison matrix.
-
-      renderMatrix(data.imageEvaluation);
-
-      // Update detected objects.
-
-      renderObjectAnalysis(data.objectAnalysis);
-
-    }
-  );
-
-
-  // --------------------------------------------------
-  // LOAD CAPTION HISTORY
-  // --------------------------------------------------
+  document.addEventListener('caption:created', event => {
+    const data = event.detail;
+    $('historyEmpty').hidden = true;
+    $('historyBody').prepend(historyRow(data));
+    renderMetrics(data.imageEvaluation);
+    renderMatrix(data.imageEvaluation);
+    renderObjectAnalysis(data.objectAnalysis);
+  });
 
   const loadHistory = async () => {
-
     try {
-
-      const items = (
-        await getJson(ENDPOINTS.history)
-      ).history.map(history => ({
-
-        caption: history.caption,
-
-        image: history.image_url,
-
-        createdAt: history.created_at
-
+      const items = (await getJson(ENDPOINTS.history)).history.map(item => ({
+        caption: item.caption,
+        image: item.image_url,
+        createdAt: item.created_at
       }));
-
-      $('historyBody').replaceChildren(
-        ...items.map(historyRow)
-      );
-
-      $('historyEmpty').hidden =
-        $('historyBody').children.length > 0;
-
+      $('historyBody').replaceChildren(...items.map(historyRow));
+      $('historyEmpty').hidden = items.length > 0;
     } catch (error) {
-
-      console.error(
-        'History loading error:',
-        error
-      );
-
-      $('historyEmpty').textContent =
-        'History couldn’t be loaded. Refresh to try again.';
-
+      console.error('History loading error:', error);
+      $('historyEmpty').textContent = 'History couldn’t be loaded. Refresh to try again.';
       $('historyEmpty').hidden = false;
-
     }
-
   };
 
-
-  // --------------------------------------------------
-  // INITIAL DASHBOARD STATE
-  // --------------------------------------------------
-
+  new ResizeObserver(drawChart).observe($('metricsChart'));
   renderMetrics(null);
-
   renderMatrix(null);
-
   renderObjectAnalysis(null);
-
   loadHistory();
-
 })();

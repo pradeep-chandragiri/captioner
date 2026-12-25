@@ -24,3 +24,5 @@ backend/florence_model/
 # Local development files
 .DS_Store
 Thumbs.db
+
+backend/models/models--Salesforce--blip-image-captioning-base/
