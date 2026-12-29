@@ -1,202 +1,456 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>Caption history | Captioner Admin</title>
+		<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link href="css/theme.css" rel="stylesheet">
+		<link href="css/dashboard.css" rel="stylesheet">
 
-  <title>Caption history | Captioner Admin</title>
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #f5f5f7;
+				--surface: #fff;
+				--text: #1d1d1f;
+				--muted: #6e6e73;
+				--border: #d2d2d7;
+				--accent: #0071e3;
+				--accent-hover: #0077ed;
+				--font: Jost, -apple-system, "Segoe UI", sans-serif;
+				--bs-body-font-family: var(--font);
+				--bs-body-bg: #f5f5f7;
+				--bs-body-color: #1d1d1f
+			}
 
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="css/theme.css" rel="stylesheet">
-  <link href="css/dashboard.css" rel="stylesheet">
+			body {
+				background: var(--bg);
+				color: var(--text);
+				font-family: var(--font)
+			}
 
-  <style>
-:root{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--text:#1d1d1f;--muted:#6e6e73;--border:#d2d2d7;--accent:#0071e3;--accent-hover:#0077ed;--font:Jost,-apple-system,"Segoe UI",sans-serif;--bs-body-font-family:var(--font);--bs-body-bg:#f5f5f7;--bs-body-color:#1d1d1f}
-body{background:var(--bg);color:var(--text);font-family:var(--font)}
-.topbar{background:rgba(251,251,253,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+			.topbar {
+				background: rgba(251, 251, 253, .72);
+				-webkit-backdrop-filter: saturate(180%) blur(20px);
+				backdrop-filter: saturate(180%) blur(20px);
+				border-bottom: 1px solid rgba(0, 0, 0, .08)
+			}
 
-/* Navigation */
-.admin-nav{gap:4px;padding-bottom:10px;scrollbar-width:none}
-.admin-nav::-webkit-scrollbar{display:none}
-.admin-nav a{padding:6px 16px;border-radius:99px;color:var(--muted);font-size:15px;font-weight:500;text-decoration:none}
-.admin-nav a:hover{color:var(--text);background:#e8e8ed}
-.admin-nav a[aria-current="page"]{color:#fff;background:var(--text)}
+			/* Navigation */
+			.admin-nav {
+				gap: 4px;
+				padding-bottom: 10px;
+				scrollbar-width: none
+			}
 
-h1{font-size:clamp(32px,5vw,52px);font-weight:600;margin:16px 0 4px}
-.box{border:0;border-radius:28px;background:#fff}
-.tile{padding:24px;min-width:0}
-.tile h2{font-size:22px;font-weight:600;margin:0 0 4px}
-.tile h3{font-size:18px;font-weight:600;margin:0 0 4px}
-.btn{min-height:44px;border-radius:99px;font-weight:500}
-.btn-sm{min-height:36px;padding-inline:16px}
-.btn-outline{border:1px solid var(--border)}
+			.admin-nav::-webkit-scrollbar {
+				display: none
+			}
 
-/* Metrics */
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0}
-.metrics>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:18px 20px;border-radius:22px;background:var(--bg)}
-.metrics dt{color:var(--muted);font-size:14px;font-weight:500}
-.metrics dd{margin:0;font-size:40px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+			.admin-nav a {
+				padding: 6px 16px;
+				border-radius: 99px;
+				color: var(--muted);
+				font-size: 15px;
+				font-weight: 500;
+				text-decoration: none
+			}
 
-/* Hardware and training */
-.hardware-item,.admin-form{border-radius:22px;background:var(--bg)}
-.hardware-item{height:100%;padding:18px 20px}
-.hardware-item .fw-semibold{margin-top:6px;font-size:18px;overflow-wrap:anywhere}
-.admin-form{padding:20px}
-.form-label{font-size:14px;font-weight:500;color:var(--muted)}
-.form-control,.form-select{min-height:48px;border:1px solid var(--border);border-radius:14px}
-.form-control:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.18)}
-.badge{padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500}
-.alert{border:0;border-radius:14px}
+			.admin-nav a:hover {
+				color: var(--text);
+				background: #e8e8ed
+			}
 
-/* Tables */
-.history-table{width:100%;border-collapse:collapse;font-size:15px}
-.history-table th,.history-table td{padding:12px 8px;border-bottom:1px solid #e8e8ed;vertical-align:middle}
-.history-table th{color:var(--muted);font-size:14px;font-weight:500}
-.training-table{min-width:850px}
+			.admin-nav a[aria-current="page"] {
+				color: #fff;
+				background: var(--text)
+			}
 
-/* Recent captions */
-.recent-table td:nth-child(1){font-weight:500;white-space:nowrap}
-.recent-table td:nth-child(2){width:100%;min-width:220px}
-.recent-table td:nth-child(3){color:var(--muted);font-size:14px;white-space:nowrap}
-.recent-table td[colspan]{color:var(--muted);text-align:center;font-weight:400}
-.recent-table tbody tr:hover{background:var(--bg)}
-.recent-table tbody tr:last-child td{border-bottom:0}
+			h1 {
+				font-size: clamp(32px, 5vw, 52px);
+				font-weight: 600;
+				margin: 16px 0 4px
+			}
 
-@supports (corner-shape:squircle){.box{border-radius:44px;corner-shape:squircle}.metrics>div,.hardware-item,.admin-form{border-radius:36px;corner-shape:squircle}.form-control,.form-select,.alert{border-radius:22px;corner-shape:squircle}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* History */
-main{padding-top:32px;padding-bottom:64px!important}
-main h1{margin:0 0 8px}
-.history-toolbar{margin-bottom:24px}
-.history-search,.history-date{min-height:48px}
-.history-search{flex:1 1 240px;max-width:360px;padding-inline:16px}
-.date-filter{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14px;font-weight:500}
-#export{min-height:48px;margin-left:auto;padding-inline:22px}
-.recent-table td:nth-child(1){white-space:normal}
-.recent-table td:nth-child(2){min-width:260px}
-.recent-table td:nth-child(3),.recent-table td:nth-child(4){color:var(--muted);font-size:14px;white-space:nowrap}
-.recent-table td[colspan]{width:100%}
-.empty-message{color:var(--muted);text-align:center}
-@media(max-width:576px){.history-search{max-width:none;flex-basis:100%}.date-filter{flex:1 1 130px}}
-</style>
-</head>
+			.box {
+				border: 0;
+				border-radius: 28px;
+				background: #fff
+			}
 
-<body>
+			.tile {
+				padding: 24px;
+				min-width: 0
+			}
 
-  <header class="topbar sticky-top">
-    <div class="container">
+			.tile h2 {
+				font-size: 22px;
+				font-weight: 600;
+				margin: 0 0 4px
+			}
 
-      <div class="d-flex justify-content-between align-items-center py-2">
+			.tile h3 {
+				font-size: 18px;
+				font-weight: 600;
+				margin: 0 0 4px
+			}
 
-        <a class="brand text-decoration-none" href="admin-dashboard.html">
-          Captioner
-          <span class="small text-soft fw-normal">/ Admin</span>
-        </a>
+			.btn {
+				min-height: 44px;
+				border-radius: 99px;
+				font-weight: 500
+			}
 
-        <button
-          class="nav-icon"
-          id="logout"
-          type="button"
-          aria-label="Log out"
-          title="Log out"
-        >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>
-          </svg>
-        </button>
+			.btn-sm {
+				min-height: 36px;
+				padding-inline: 16px
+			}
 
-      </div>
+			.btn-outline {
+				border: 1px solid var(--border)
+			}
 
-      <!-- ADMIN NAVIGATION -->
-      <nav
-        class="admin-nav d-flex overflow-auto text-nowrap"
-        aria-label="Admin navigation"
-      >
-        <a href="admin-dashboard.html">Overview</a>
-        <a href="admin-users.html">Users</a>
-        <a href="admin-images.html">Images</a>
-        <a href="admin-history.html" aria-current="page">History</a>
-        <a href="admin-datasets.html">Datasets</a>
-      </nav>
+			/* Metrics */
+			.metrics {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+				gap: 12px;
+				margin: 0
+			}
 
-    </div>
-  </header>
+			.metrics>div {
+				display: flex;
+				flex-direction: column-reverse;
+				justify-content: flex-end;
+				padding: 18px 20px;
+				border-radius: 22px;
+				background: var(--bg)
+			}
 
-  <main class="container pb-4">
+			.metrics dt {
+				color: var(--muted);
+				font-size: 14px;
+				font-weight: 500
+			}
 
-    <div class="alert alert-danger py-2 small d-none" id="alert" role="alert"></div>
+			.metrics dd {
+				margin: 0;
+				font-size: 40px;
+				font-weight: 600;
+				line-height: 1.2;
+				overflow-wrap: anywhere
+			}
 
-    <section class="mb-4">
-      <h1>Caption history</h1>
-      <p class="text-soft mb-0">Review image captions generated by registered users.</p>
-    </section>
+			/* Hardware and training */
+			.hardware-item,
+			.admin-form {
+				border-radius: 22px;
+				background: var(--bg)
+			}
 
-    <section class="box tile">
+			.hardware-item {
+				height: 100%;
+				padding: 18px 20px
+			}
 
-      <div class="mb-3">
-        <h2>Records</h2>
-        <p class="text-soft mb-0" id="count" aria-live="polite"></p>
-      </div>
+			.hardware-item .fw-semibold {
+				margin-top: 6px;
+				font-size: 18px;
+				overflow-wrap: anywhere
+			}
 
-      <div class="history-toolbar d-flex flex-wrap align-items-end gap-3">
+			.admin-form {
+				padding: 20px
+			}
 
-        <input
-          class="form-control history-search"
-          id="search"
-          type="search"
-          placeholder="Search email or caption"
-          aria-label="Search email or caption"
-        >
+			.form-label {
+				font-size: 14px;
+				font-weight: 500;
+				color: var(--muted)
+			}
 
-        <label class="date-filter">
-          From
-          <input class="form-control history-date" id="from" type="date">
-        </label>
+			.form-control,
+			.form-select {
+				min-height: 48px;
+				border: 1px solid var(--border);
+				border-radius: 14px
+			}
 
-        <label class="date-filter">
-          To
-          <input class="form-control history-date" id="to" type="date">
-        </label>
+			.form-control:focus,
+			.form-select:focus {
+				border-color: var(--accent);
+				box-shadow: 0 0 0 4px rgba(0, 113, 227, .18)
+			}
 
-        <button
-          class="btn btn-outline"
-          id="export"
-          type="button"
-          disabled
-        >
-          Export CSV
-        </button>
+			.badge {
+				padding: 7px 14px;
+				border-radius: 99px;
+				font-size: 13px;
+				font-weight: 500
+			}
 
-      </div>
+			.alert {
+				border: 0;
+				border-radius: 14px
+			}
 
-      <div class="table-responsive">
+			/* Tables */
+			.history-table {
+				width: 100%;
+				border-collapse: collapse;
+				font-size: 15px
+			}
 
-        <table class="history-table recent-table">
-          <thead>
-            <tr>
-              <th scope="col">User</th>
-              <th scope="col">Caption</th>
-              <th scope="col">Date</th>
-              <th scope="col">Time</th>
-            </tr>
-          </thead>
+			.history-table th,
+			.history-table td {
+				padding: 12px 8px;
+				border-bottom: 1px solid #e8e8ed;
+				vertical-align: middle
+			}
 
-          <tbody id="rows"></tbody>
-        </table>
+			.history-table th {
+				color: var(--muted);
+				font-size: 14px;
+				font-weight: 500
+			}
 
-      </div>
+			.training-table {
+				min-width: 850px
+			}
 
-      <p class="empty-message mt-3 mb-0" id="empty" hidden>
-        No records match these filters.
-      </p>
+			/* Recent captions */
+			.recent-table td:nth-child(1) {
+				font-weight: 500;
+				white-space: nowrap
+			}
 
-    </section>
+			.recent-table td:nth-child(2) {
+				width: 100%;
+				min-width: 220px
+			}
 
-  </main>
+			.recent-table td:nth-child(3) {
+				color: var(--muted);
+				font-size: 14px;
+				white-space: nowrap
+			}
 
-  <script src="js/config.js"></script>
-  <script src="js/admin-history.js"></script>
+			.recent-table td[colspan] {
+				color: var(--muted);
+				text-align: center;
+				font-weight: 400
+			}
 
-</body>
+			.recent-table tbody tr:hover {
+				background: var(--bg)
+			}
+
+			.recent-table tbody tr:last-child td {
+				border-bottom: 0
+			}
+
+			@supports (corner-shape:squircle) {
+				.box {
+					border-radius: 44px;
+					corner-shape: squircle
+				}
+
+				.metrics>div,
+				.hardware-item,
+				.admin-form {
+					border-radius: 36px;
+					corner-shape: squircle
+				}
+
+				.form-control,
+				.form-select,
+				.alert {
+					border-radius: 22px;
+					corner-shape: squircle
+				}
+			}
+
+			@media(prefers-reduced-motion:reduce) {
+				* {
+					animation: none !important;
+					transition: none !important
+				}
+			}
+
+			/* History */
+			main {
+				padding-top: 32px;
+				padding-bottom: 64px !important
+			}
+
+			main h1 {
+				margin: 0 0 8px
+			}
+
+			.history-toolbar {
+				margin-bottom: 24px
+			}
+
+			.history-search,
+			.history-date {
+				min-height: 48px
+			}
+
+			.history-search {
+				flex: 1 1 240px;
+				max-width: 360px;
+				padding-inline: 16px
+			}
+
+			.date-filter {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				color: var(--muted);
+				font-size: 14px;
+				font-weight: 500
+			}
+
+			#export {
+				min-height: 48px;
+				margin-left: auto;
+				padding-inline: 22px
+			}
+
+			.recent-table td:nth-child(1) {
+				white-space: normal
+			}
+
+			.recent-table td:nth-child(2) {
+				min-width: 260px
+			}
+
+			.recent-table td:nth-child(3),
+			.recent-table td:nth-child(4) {
+				color: var(--muted);
+				font-size: 14px;
+				white-space: nowrap
+			}
+
+			.recent-table td[colspan] {
+				width: 100%
+			}
+
+			.empty-message {
+				color: var(--muted);
+				text-align: center
+			}
+
+			@media(max-width:576px) {
+				.history-search {
+					max-width: none;
+					flex-basis: 100%
+				}
+
+				.date-filter {
+					flex: 1 1 130px
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+
+		<header class="topbar sticky-top">
+			<div class="container">
+
+				<div class="d-flex justify-content-between align-items-center py-2">
+
+					<a class="brand text-decoration-none" href="admin-dashboard.html">
+						Captioner
+						<span class="small text-soft fw-normal">/ Admin</span>
+					</a>
+
+					<button class="nav-icon" id="logout" type="button" aria-label="Log out" title="Log out">
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
+						</svg>
+					</button>
+
+				</div>
+
+				<!-- ADMIN NAVIGATION -->
+				<nav class="admin-nav d-flex overflow-auto text-nowrap" aria-label="Admin navigation">
+					<a href="admin-dashboard.html">Overview</a>
+					<a href="admin-users.html">Users</a>
+					<a href="admin-images.html">Images</a>
+					<a href="admin-history.html" aria-current="page">History</a>
+					<a href="admin-datasets.html">Datasets</a>
+				</nav>
+
+			</div>
+		</header>
+
+		<main class="container pb-4">
+
+			<div class="alert alert-danger py-2 small d-none" id="alert" role="alert"></div>
+
+			<section class="mb-4">
+				<h1>Caption history</h1>
+				<p class="text-soft mb-0">Review image captions generated by registered users.</p>
+			</section>
+
+			<section class="box tile">
+
+				<div class="mb-3">
+					<h2>Records</h2>
+					<p class="text-soft mb-0" id="count" aria-live="polite"></p>
+				</div>
+
+				<div class="history-toolbar d-flex flex-wrap align-items-end gap-3">
+
+					<input class="form-control history-search" id="search" type="search" placeholder="Search email or caption" aria-label="Search email or caption">
+
+					<label class="date-filter">
+						From
+						<input class="form-control history-date" id="from" type="date">
+					</label>
+
+					<label class="date-filter">
+						To
+						<input class="form-control history-date" id="to" type="date">
+					</label>
+
+					<button class="btn btn-outline" id="export" type="button" disabled>
+						Export CSV
+					</button>
+
+				</div>
+
+				<div class="table-responsive">
+
+					<table class="history-table recent-table">
+						<thead>
+							<tr>
+								<th scope="col">User</th>
+								<th scope="col">Caption</th>
+								<th scope="col">Date</th>
+								<th scope="col">Time</th>
+							</tr>
+						</thead>
+
+						<tbody id="rows"></tbody>
+					</table>
+
+				</div>
+
+				<p class="empty-message mt-3 mb-0" id="empty" hidden>
+					No records match these filters.
+				</p>
+
+			</section>
+
+		</main>
+
+		<script src="js/config.js"></script>
+		<script src="js/admin-history.js"></script>
+
+	</body>
 </html>

@@ -1,93 +1,253 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Profile | Captioner</title>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="css/theme.css" rel="stylesheet">
-<link href="css/dashboard.css" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--text:#1d1d1f;--muted:#6e6e73;--border:#d2d2d7;--accent:#0071e3;--accent-hover:#0077ed;--font:Jost,-apple-system,"Segoe UI",sans-serif;--bs-body-font-family:var(--font);--bs-body-bg:#f5f5f7;--bs-body-color:#1d1d1f}
-body{background:var(--bg);color:var(--text);font-family:var(--font)}
-.topbar{background:rgba(251,251,253,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
-.page{max-width:600px}
-h1{font-size:clamp(32px,5vw,52px);font-weight:600;text-align:center;margin:32px 0 24px}
-.box{border:0;border-radius:28px;background:#fff}
-.tile{padding:28px;min-width:0}
-.tile h2{font-size:22px;font-weight:600;margin:0 0 4px}
-.btn{min-height:44px;border-radius:99px;font-weight:500}
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>Profile | Captioner</title>
+		<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link href="css/theme.css" rel="stylesheet">
+		<link href="css/dashboard.css" rel="stylesheet">
 
-.account{text-align:center;padding-top:40px}
-.avatar{display:grid;place-items:center;width:88px;height:88px;margin:0 auto 16px;border-radius:50%;background:#f5f5f7;color:#0071e3}
-.avatar .icon{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.8}
-#email{font-size:22px;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
-.stat{display:flex;flex-direction:column-reverse;margin:32px 0 0;padding-top:24px;border-top:1px solid #e8e8ed}
-.stat dt{color:var(--muted);font-weight:500}
-.stat dd{margin:0;font-size:64px;font-weight:600;line-height:1.1;color:#0071e3}
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #f5f5f7;
+				--surface: #fff;
+				--text: #1d1d1f;
+				--muted: #6e6e73;
+				--border: #d2d2d7;
+				--accent: #0071e3;
+				--accent-hover: #0077ed;
+				--font: Jost, -apple-system, "Segoe UI", sans-serif;
+				--bs-body-font-family: var(--font);
+				--bs-body-bg: #f5f5f7;
+				--bs-body-color: #1d1d1f
+			}
 
-.form-label{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:6px}
-.form-control{min-height:48px;padding:10px 16px;border:1px solid var(--border);border-radius:14px;background-color:var(--bg)}
-.form-control:focus{border-color:var(--accent);background-color:#fff;box-shadow:0 0 0 4px rgba(0,113,227,.18)}
-.form-check-input:checked{background-color:var(--accent);border-color:var(--accent)}
-.alert{border:0;border-radius:14px}
+			body {
+				background: var(--bg);
+				color: var(--text);
+				font-family: var(--font)
+			}
 
-@supports (corner-shape:squircle){.box{border-radius:44px;corner-shape:squircle}.form-control,.alert{border-radius:22px;corner-shape:squircle}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<header class="topbar sticky-top">
-  <nav class="container d-flex justify-content-between align-items-center" aria-label="Main navigation">
-    <a class="brand" href="dashboard.html">Captioner</a>
-    <div class="d-flex gap-2">
-      <a class="nav-icon" href="dashboard.html#history" aria-label="Caption history"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></a>
-      <a class="nav-icon" href="profile.html" aria-label="Profile" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-6 8-6s7 1 8 6"/></svg></a>
-      <button class="nav-icon" id="logout" type="button" aria-label="Log out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
-    </div>
-  </nav>
-</header>
+			.topbar {
+				background: rgba(251, 251, 253, .72);
+				-webkit-backdrop-filter: saturate(180%) blur(20px);
+				backdrop-filter: saturate(180%) blur(20px);
+				border-bottom: 1px solid rgba(0, 0, 0, .08)
+			}
 
-<main class="container page pb-4">
-  <h1>Your profile.</h1>
+			.page {
+				max-width: 600px
+			}
 
-  <div class="d-grid gap-3">
-    <section class="box tile account">
-      <div class="avatar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-6 8-6s7 1 8 6"/></svg></div>
-      <h2 id="email">Loading…</h2>
-      <span class="small text-soft" id="joined"></span>
-      <dl class="stat">
-        <dt>Captions created</dt>
-        <dd id="total">0</dd>
-      </dl>
-    </section>
+			h1 {
+				font-size: clamp(32px, 5vw, 52px);
+				font-weight: 600;
+				text-align: center;
+				margin: 32px 0 24px
+			}
 
-    <section class="box tile">
-      <h2>Change password</h2>
-      <p class="small text-soft mb-3">Use 8 or more characters with a letter and a number.</p>
-      <div class="alert d-none py-2 small" id="alert" role="alert"></div>
-      <form id="passwordForm" novalidate>
-        <div class="mb-3">
-          <label class="form-label" for="current">Current password</label>
-          <input class="form-control" id="current" type="password" autocomplete="current-password" maxlength="128">
-          <div class="invalid-feedback">Enter your current password.</div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="next">New password</label>
-          <input class="form-control" id="next" type="password" autocomplete="new-password" maxlength="128">
-          <div class="invalid-feedback">Use 8+ characters with a letter and a number, different from the current one.</div>
-        </div>
-        <label class="d-flex align-items-center gap-2 small mb-3">
-          <input class="form-check-input m-0" id="show" type="checkbox"> Show passwords
-        </label>
-        <button class="btn btn-accent w-100" id="save" type="submit">Change password</button>
-      </form>
-    </section>
-  </div>
-</main>
+			.box {
+				border: 0;
+				border-radius: 28px;
+				background: #fff
+			}
 
-<script src="js/config.js"></script>
-<script src="js/profile.js"></script>
-</body>
+			.tile {
+				padding: 28px;
+				min-width: 0
+			}
+
+			.tile h2 {
+				font-size: 22px;
+				font-weight: 600;
+				margin: 0 0 4px
+			}
+
+			.btn {
+				min-height: 44px;
+				border-radius: 99px;
+				font-weight: 500
+			}
+
+			.account {
+				text-align: center;
+				padding-top: 40px
+			}
+
+			.avatar {
+				display: grid;
+				place-items: center;
+				width: 88px;
+				height: 88px;
+				margin: 0 auto 16px;
+				border-radius: 50%;
+				background: #f5f5f7;
+				color: #0071e3
+			}
+
+			.avatar .icon {
+				width: 40px;
+				height: 40px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.8
+			}
+
+			#email {
+				font-size: 22px;
+				font-weight: 600;
+				margin: 0 0 4px;
+				overflow-wrap: anywhere
+			}
+
+			.stat {
+				display: flex;
+				flex-direction: column-reverse;
+				margin: 32px 0 0;
+				padding-top: 24px;
+				border-top: 1px solid #e8e8ed
+			}
+
+			.stat dt {
+				color: var(--muted);
+				font-weight: 500
+			}
+
+			.stat dd {
+				margin: 0;
+				font-size: 64px;
+				font-weight: 600;
+				line-height: 1.1;
+				color: #0071e3
+			}
+
+			.form-label {
+				font-size: 14px;
+				font-weight: 500;
+				color: var(--muted);
+				margin-bottom: 6px
+			}
+
+			.form-control {
+				min-height: 48px;
+				padding: 10px 16px;
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				background-color: var(--bg)
+			}
+
+			.form-control:focus {
+				border-color: var(--accent);
+				background-color: #fff;
+				box-shadow: 0 0 0 4px rgba(0, 113, 227, .18)
+			}
+
+			.form-check-input:checked {
+				background-color: var(--accent);
+				border-color: var(--accent)
+			}
+
+			.alert {
+				border: 0;
+				border-radius: 14px
+			}
+
+			@supports (corner-shape:squircle) {
+				.box {
+					border-radius: 44px;
+					corner-shape: squircle
+				}
+
+				.form-control,
+				.alert {
+					border-radius: 22px;
+					corner-shape: squircle
+				}
+			}
+
+			@media(prefers-reduced-motion:reduce) {
+				* {
+					animation: none !important;
+					transition: none !important
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header class="topbar sticky-top">
+
+			<nav class="container d-flex justify-content-between align-items-center" aria-label="Main navigation">
+				<a class="brand" href="dashboard.html">Captioner</a>
+				<div class="d-flex gap-2">
+					<a class="nav-icon" href="dashboard.html#history" aria-label="Caption history">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="12" r="9" />
+							<path d="M12 7v5l3 2" />
+						</svg>
+                    </a>
+					<a class="nav-icon" href="profile.html" aria-label="Profile" aria-current="page">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="8" r="4" />
+							<path d="M4 21c1-5 5-6 8-6s7 1 8 6" />
+						</svg>
+                    </a>
+					<button class="nav-icon" id="logout" type="button" aria-label="Log out">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
+						</svg>
+                    </button>
+				</div>
+			</nav>
+
+		</header>
+
+		<main class="container page pb-4">
+			<h1>Your profile.</h1>
+
+			<div class="d-grid gap-3">
+				<section class="box tile account">
+					<div class="avatar">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="8" r="4" />
+							<path d="M4 21c1-5 5-6 8-6s7 1 8 6" />
+						</svg>
+                    </div>
+					<h2 id="email">Loading…</h2>
+					<span class="small text-soft" id="joined"></span>
+					<dl class="stat">
+						<dt>Captions created</dt>
+						<dd id="total">0</dd>
+					</dl>
+				</section>
+
+				<section class="box tile">
+					<h2>Change password</h2>
+					<p class="small text-soft mb-3">Use 8 or more characters with a letter and a number.</p>
+					<div class="alert d-none py-2 small" id="alert" role="alert"></div>
+					<form id="passwordForm" novalidate>
+						<div class="mb-3">
+							<label class="form-label" for="current">Current password</label>
+							<input class="form-control" id="current" type="password" autocomplete="current-password" maxlength="128">
+							<div class="invalid-feedback">Enter your current password.</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="next">New password</label>
+							<input class="form-control" id="next" type="password" autocomplete="new-password" maxlength="128">
+							<div class="invalid-feedback">Use 8+ characters with a letter and a number, different from the current one.</div>
+						</div>
+						<label class="d-flex align-items-center gap-2 small mb-3">
+							<input class="form-check-input m-0" id="show" type="checkbox"> Show passwords
+						</label>
+						<button class="btn btn-accent w-100" id="save" type="submit">Change password</button>
+					</form>
+				</section>
+			</div>
+		</main>
+
+		<script src="js/config.js"></script>
+		<script src="js/profile.js"></script>
+	</body>
 </html>

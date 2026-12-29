@@ -1,293 +1,718 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>Image management | Captioner Admin</title>
+		<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link href="css/theme.css" rel="stylesheet">
+		<link href="css/dashboard.css" rel="stylesheet">
 
-  <title>Image management | Captioner Admin</title>
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #f5f5f7;
+				--surface: #fff;
+				--text: #1d1d1f;
+				--muted: #6e6e73;
+				--border: #d2d2d7;
+				--accent: #0071e3;
+				--accent-hover: #0077ed;
+				--font: Jost, -apple-system, "Segoe UI", sans-serif;
+				--bs-body-font-family: var(--font);
+				--bs-body-bg: #f5f5f7;
+				--bs-body-color: #1d1d1f
+			}
 
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="css/theme.css" rel="stylesheet">
-  <link href="css/dashboard.css" rel="stylesheet">
+			body {
+				background: var(--bg);
+				color: var(--text);
+				font-family: var(--font)
+			}
 
-  <style>
-:root{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--text:#1d1d1f;--muted:#6e6e73;--border:#d2d2d7;--accent:#0071e3;--accent-hover:#0077ed;--font:Jost,-apple-system,"Segoe UI",sans-serif;--bs-body-font-family:var(--font);--bs-body-bg:#f5f5f7;--bs-body-color:#1d1d1f}
-body{background:var(--bg);color:var(--text);font-family:var(--font)}
-.topbar{background:rgba(251,251,253,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+			.topbar {
+				background: rgba(251, 251, 253, .72);
+				-webkit-backdrop-filter: saturate(180%) blur(20px);
+				backdrop-filter: saturate(180%) blur(20px);
+				border-bottom: 1px solid rgba(0, 0, 0, .08)
+			}
 
-/* Navigation */
-.admin-nav{gap:4px;padding-bottom:10px;scrollbar-width:none}
-.admin-nav::-webkit-scrollbar{display:none}
-.admin-nav a{padding:6px 16px;border-radius:99px;color:var(--muted);font-size:15px;font-weight:500;text-decoration:none}
-.admin-nav a:hover{color:var(--text);background:#e8e8ed}
-.admin-nav a[aria-current="page"]{color:#fff;background:var(--text)}
+			/* Navigation */
+			.admin-nav {
+				gap: 4px;
+				padding-bottom: 10px;
+				scrollbar-width: none
+			}
 
-h1{font-size:clamp(32px,5vw,52px);font-weight:600;margin:16px 0 4px}
-.box{border:0;border-radius:28px;background:#fff}
-.tile{padding:24px;min-width:0}
-.tile h2{font-size:22px;font-weight:600;margin:0 0 4px}
-.tile h3{font-size:18px;font-weight:600;margin:0 0 4px}
-.btn{min-height:44px;border-radius:99px;font-weight:500}
-.btn-sm{min-height:36px;padding-inline:16px}
-.btn-outline{border:1px solid var(--border)}
+			.admin-nav::-webkit-scrollbar {
+				display: none
+			}
 
-/* Metrics */
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0}
-.metrics>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:18px 20px;border-radius:22px;background:var(--bg)}
-.metrics dt{color:var(--muted);font-size:14px;font-weight:500}
-.metrics dd{margin:0;font-size:40px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+			.admin-nav a {
+				padding: 6px 16px;
+				border-radius: 99px;
+				color: var(--muted);
+				font-size: 15px;
+				font-weight: 500;
+				text-decoration: none
+			}
 
-/* Hardware and training */
-.hardware-item,.admin-form{border-radius:22px;background:var(--bg)}
-.hardware-item{height:100%;padding:18px 20px}
-.hardware-item .fw-semibold{margin-top:6px;font-size:18px;overflow-wrap:anywhere}
-.admin-form{padding:20px}
-.form-label{font-size:14px;font-weight:500;color:var(--muted)}
-.form-control,.form-select{min-height:48px;border:1px solid var(--border);border-radius:14px}
-.form-control:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.18)}
-.badge{padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500}
-.alert{border:0;border-radius:14px}
+			.admin-nav a:hover {
+				color: var(--text);
+				background: #e8e8ed
+			}
 
-/* Tables */
-.history-table{width:100%;border-collapse:collapse;font-size:15px}
-.history-table th,.history-table td{padding:12px 8px;border-bottom:1px solid #e8e8ed;vertical-align:middle}
-.history-table th{color:var(--muted);font-size:14px;font-weight:500}
-.training-table{min-width:850px}
+			.admin-nav a[aria-current="page"] {
+				color: #fff;
+				background: var(--text)
+			}
 
-/* Recent captions */
-.recent-table td:nth-child(1){font-weight:500;white-space:nowrap}
-.recent-table td:nth-child(2){width:100%;min-width:220px}
-.recent-table td:nth-child(3){color:var(--muted);font-size:14px;white-space:nowrap}
-.recent-table td[colspan]{color:var(--muted);text-align:center;font-weight:400}
-.recent-table tbody tr:hover{background:var(--bg)}
-.recent-table tbody tr:last-child td{border-bottom:0}
+			h1 {
+				font-size: clamp(32px, 5vw, 52px);
+				font-weight: 600;
+				margin: 16px 0 4px
+			}
 
-@supports (corner-shape:squircle){.box{border-radius:44px;corner-shape:squircle}.metrics>div,.hardware-item,.admin-form{border-radius:36px;corner-shape:squircle}.form-control,.form-select,.alert{border-radius:22px;corner-shape:squircle}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* Images */
-.image-search,.image-sort{min-height:48px}
-.image-search{min-width:min(220px,100%)}
-.image-grid>div{min-width:0}
-.image-grid>div>:only-child{height:100%;overflow:hidden;border:0;border-radius:24px;background:#fff}
-.image-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e8e8ed}
-.empty-message{color:var(--muted);text-align:center}
-.admin-dialog{width:100%;padding:24px;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.15)}
-.admin-dialog::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.admin-dialog h2{font-size:22px;font-weight:600}
-.image-viewer{width:min(640px,92vw)}
-.image-viewer img{width:100%;max-height:65vh;object-fit:contain;border-radius:22px;background:var(--bg)}
-.viewer-caption{font-size:20px;font-weight:500;line-height:1.45}
-.viewer-meta{font-size:13px;color:var(--muted)}
-@supports (corner-shape:squircle){.image-grid>div>:only-child{border-radius:38px;corner-shape:squircle}}
-@media(max-width:576px){.image-sort{width:100%!important}}
-/* Equal-height cards: long text is cut off with "…" */
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));grid-auto-rows:1fr;gap:16px;margin:0}
-#grid>div{width:auto;max-width:none;margin:0;padding:0}
-#grid>div>:only-child{display:flex;flex-direction:column}
-#grid img{flex:0 0 auto}
-#grid p:not(.small){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.45;min-height:2.9em}
-#grid :is(.small,small,time){display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-/* Round frosted select button on each image */
-#grid>div>:only-child{position:relative}
-#grid .form-check{position:static;margin:0;padding:0;min-height:0}
-#grid input[type=checkbox]{-webkit-appearance:none;appearance:none;position:absolute;z-index:2;top:12px;right:12px;float:none;width:34px;height:34px;margin:0;border:2px solid #fff;border-radius:50%;background:rgba(0,0,0,.25);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
-#grid input[type=checkbox]:checked{background:#0071e3}
-#grid input[type=checkbox]:checked::after{content:"";position:absolute;top:6px;left:11px;width:8px;height:15px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-#grid input[type=checkbox]:focus-visible{outline:3px solid #0071e3;outline-offset:2px}
-/* If the checkbox sits in a text label, hide the words and keep the circle */
-#grid label:has(>input[type=checkbox]):not(:has(img)){position:absolute;z-index:2;top:12px;right:12px;width:34px;height:34px;margin:0;padding:0;font-size:0}
-#grid label:has(>input[type=checkbox]):not(:has(img))>input{top:0;right:0}
-#grid .form-check input+label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* Spacing and toolbar */
-main{padding-top:32px;padding-bottom:64px!important}
-main h1{margin:0 0 8px}
-.page-head{margin-bottom:32px}
-.image-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:24px}
-.image-search{flex:1 1 240px;max-width:360px;padding-inline:16px}
-.image-sort{width:auto;min-width:170px}
-.toolbar-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-left:auto}
-.toolbar-actions .btn{min-height:48px;padding-inline:22px}
-.toolbar-actions [hidden]{display:none!important}
-.btn-delete,.btn-delete:hover,.btn-delete:focus,.btn-delete:disabled{border:0;background:#d70015;color:#fff}
-#grid{gap:20px}
-@media(max-width:576px){.image-search{max-width:none;flex-basis:100%}}
-</style>
-</head>
+			.box {
+				border: 0;
+				border-radius: 28px;
+				background: #fff
+			}
 
-<body>
+			.tile {
+				padding: 24px;
+				min-width: 0
+			}
 
-  <header class="topbar sticky-top">
-    <div class="container">
+			.tile h2 {
+				font-size: 22px;
+				font-weight: 600;
+				margin: 0 0 4px
+			}
 
-      <div class="d-flex justify-content-between align-items-center py-2">
+			.tile h3 {
+				font-size: 18px;
+				font-weight: 600;
+				margin: 0 0 4px
+			}
 
-        <a class="brand text-decoration-none" href="admin-dashboard.html">
-          Captioner
-          <span class="small text-soft fw-normal">/ Admin</span>
-        </a>
+			.btn {
+				min-height: 44px;
+				border-radius: 99px;
+				font-weight: 500
+			}
 
-        <button
-          class="nav-icon"
-          id="logout"
-          type="button"
-          aria-label="Log out"
-          title="Log out"
-        >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>
-          </svg>
-        </button>
+			.btn-sm {
+				min-height: 36px;
+				padding-inline: 16px
+			}
 
-      </div>
+			.btn-outline {
+				border: 1px solid var(--border)
+			}
 
-      <!-- ADMIN NAVIGATION -->
-      <nav
-        class="admin-nav d-flex overflow-auto text-nowrap"
-        aria-label="Admin navigation"
-      >
-        <a href="admin-dashboard.html">Overview</a>
-        <a href="admin-users.html">Users</a>
-        <a href="admin-images.html" aria-current="page">Images</a>
-        <a href="admin-history.html">History</a>
-        <a href="admin-datasets.html">Datasets</a>
-      </nav>
+			/* Metrics */
+			.metrics {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+				gap: 12px;
+				margin: 0
+			}
 
-    </div>
-  </header>
+			.metrics>div {
+				display: flex;
+				flex-direction: column-reverse;
+				justify-content: flex-end;
+				padding: 18px 20px;
+				border-radius: 22px;
+				background: var(--bg)
+			}
 
-  <main class="container pb-4">
+			.metrics dt {
+				color: var(--muted);
+				font-size: 14px;
+				font-weight: 500
+			}
 
-    <div class="alert d-none py-2 small" id="alert" role="alert"></div>
+			.metrics dd {
+				margin: 0;
+				font-size: 40px;
+				font-weight: 600;
+				line-height: 1.2;
+				overflow-wrap: anywhere
+			}
 
-    <section>
+			/* Hardware and training */
+			.hardware-item,
+			.admin-form {
+				border-radius: 22px;
+				background: var(--bg)
+			}
 
-      <div class="page-head">
+			.hardware-item {
+				height: 100%;
+				padding: 18px 20px
+			}
 
-        <h1 class="mb-2">Image management</h1>
+			.hardware-item .fw-semibold {
+				margin-top: 6px;
+				font-size: 18px;
+				overflow-wrap: anywhere
+			}
 
-        <p class="text-soft mb-0">View, search, and manage images uploaded by users.</p>
+			.admin-form {
+				padding: 20px
+			}
 
-        <p class="text-soft mb-0" id="count" aria-live="polite"></p>
-      </div>
+			.form-label {
+				font-size: 14px;
+				font-weight: 500;
+				color: var(--muted)
+			}
 
-      <div class="image-toolbar">
-        <input class="form-control image-search" id="search" type="search" placeholder="Search email or caption" aria-label="Search email or caption">
+			.form-control,
+			.form-select {
+				min-height: 48px;
+				border: 1px solid var(--border);
+				border-radius: 14px
+			}
 
-        <select class="form-select image-sort" id="sort" aria-label="Sort images">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-        </select>
+			.form-control:focus,
+			.form-select:focus {
+				border-color: var(--accent);
+				box-shadow: 0 0 0 4px rgba(0, 113, 227, .18)
+			}
 
-        <div class="toolbar-actions">
-          <button class="btn btn-outline" id="selectAll" type="button" disabled>Select all</button>
-          <button class="btn btn-outline" id="deselectAll" type="button" disabled>Deselect all</button>
-          <button class="btn btn-delete" id="deleteSelected" type="button" disabled hidden>Delete all</button>
-        </div>
-      </div>
+			.badge {
+				padding: 7px 14px;
+				border-radius: 99px;
+				font-size: 13px;
+				font-weight: 500
+			}
 
-      <div
-        class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 image-grid"
-        id="grid"
-      ></div>
+			.alert {
+				border: 0;
+				border-radius: 14px
+			}
 
-      <p class="empty-message mt-3" id="empty" hidden>
-        No images found.
-      </p>
+			/* Tables */
+			.history-table {
+				width: 100%;
+				border-collapse: collapse;
+				font-size: 15px
+			}
 
-    </section>
+			.history-table th,
+			.history-table td {
+				padding: 12px 8px;
+				border-bottom: 1px solid #e8e8ed;
+				vertical-align: middle
+			}
 
-  </main>
+			.history-table th {
+				color: var(--muted);
+				font-size: 14px;
+				font-weight: 500
+			}
 
-  <!-- Image viewer -->
-  <dialog
-    class="box admin-dialog image-viewer"
-    id="viewer"
-    aria-label="Image details"
-  >
+			.training-table {
+				min-width: 850px
+			}
 
-    <img
-      class="mb-3"
-      id="viewerImage"
-      alt=""
-    >
+			/* Recent captions */
+			.recent-table td:nth-child(1) {
+				font-weight: 500;
+				white-space: nowrap
+			}
 
-    <p class="viewer-caption mb-2" id="viewerCaption"></p>
+			.recent-table td:nth-child(2) {
+				width: 100%;
+				min-width: 220px
+			}
 
-    <p class="viewer-meta text-break mb-3" id="viewerMeta"></p>
+			.recent-table td:nth-child(3) {
+				color: var(--muted);
+				font-size: 14px;
+				white-space: nowrap
+			}
 
-    <form method="dialog" class="text-end">
-      <button class="btn btn-outline">Close</button>
-    </form>
+			.recent-table td[colspan] {
+				color: var(--muted);
+				text-align: center;
+				font-weight: 400
+			}
 
-  </dialog>
+			.recent-table tbody tr:hover {
+				background: var(--bg)
+			}
 
-  <!-- Delete confirmation -->
-  <dialog
-    class="box admin-dialog"
-    id="dialog"
-    aria-labelledby="dialogTitle"
-    style="max-width: min(360px, 92vw)"
-  >
+			.recent-table tbody tr:last-child td {
+				border-bottom: 0
+			}
 
-    <form method="dialog">
+			@supports (corner-shape:squircle) {
+				.box {
+					border-radius: 44px;
+					corner-shape: squircle
+				}
 
-      <h2 class="mb-2" id="dialogTitle"></h2>
+				.metrics>div,
+				.hardware-item,
+				.admin-form {
+					border-radius: 36px;
+					corner-shape: squircle
+				}
 
-      <p class="text-soft mb-4">
-        The image and its caption record will be permanently deleted.
-      </p>
+				.form-control,
+				.form-select,
+				.alert {
+					border-radius: 22px;
+					corner-shape: squircle
+				}
+			}
 
-      <div class="d-flex justify-content-end gap-2">
+			@media(prefers-reduced-motion:reduce) {
+				* {
+					animation: none !important;
+					transition: none !important
+				}
+			}
 
-        <button class="btn btn-outline" value="cancel" autofocus>
-          Cancel
-        </button>
+			/* Images */
+			.image-search,
+			.image-sort {
+				min-height: 48px
+			}
 
-        <button class="btn btn-accent" value="confirm">
-          Delete
-        </button>
+			.image-search {
+				min-width: min(220px, 100%)
+			}
 
-      </div>
+			.image-grid>div {
+				min-width: 0
+			}
 
-    </form>
+			.image-grid>div>:only-child {
+				height: 100%;
+				overflow: hidden;
+				border: 0;
+				border-radius: 24px;
+				background: #fff
+			}
 
-  </dialog>
+			.image-grid img {
+				display: block;
+				width: 100%;
+				aspect-ratio: 4/3;
+				object-fit: cover;
+				background: #e8e8ed
+			}
 
-  <script src="js/config.js"></script>
-  <script src="js/admin-images.js"></script>
-  <script>
-  (() => {
-    const $ = id => document.getElementById(id);
-    const grid = $('grid');
-    const boxes = () => [...grid.querySelectorAll('input[type="checkbox"]')];
+			.empty-message {
+				color: var(--muted);
+				text-align: center
+			}
 
-    const update = () => {
-      const all = boxes();
-      const picked = all.filter(box => box.checked).length;
-      $('selectAll').disabled = !all.length || picked === all.length;
-      $('deselectAll').disabled = !picked;
-      $('deleteSelected').hidden = !all.length || picked !== all.length;
-    };
+			.admin-dialog {
+				width: 100%;
+				padding: 24px;
+				color: var(--text);
+				box-shadow: 0 20px 60px rgba(0, 0, 0, .15)
+			}
 
-    // Click each box so admin-images.js records the change itself
-    const setAll = checked => {
-      const total = boxes().length;
-      for (let i = 0; i < total; i++) {
-        const box = boxes()[i];
-        if (box && box.checked !== checked) box.click();
-      }
-      update();
-    };
+			.admin-dialog::backdrop {
+				background: rgba(0, 0, 0, .35);
+				-webkit-backdrop-filter: blur(4px);
+				backdrop-filter: blur(4px)
+			}
 
-    $('selectAll').addEventListener('click', () => setAll(true));
-    $('deselectAll').addEventListener('click', () => setAll(false));
-    grid.addEventListener('change', update);
-    new MutationObserver(update).observe(grid, { childList: true, subtree: true });
-    new MutationObserver(update).observe($('deleteSelected'), { attributes: true, attributeFilter: ['disabled'] });
-    update();
-  })();
-  </script>
+			.admin-dialog h2 {
+				font-size: 22px;
+				font-weight: 600
+			}
 
-</body>
+			.image-viewer {
+				width: min(640px, 92vw)
+			}
+
+			.image-viewer img {
+				width: 100%;
+				max-height: 65vh;
+				object-fit: contain;
+				border-radius: 22px;
+				background: var(--bg)
+			}
+
+			.viewer-caption {
+				font-size: 20px;
+				font-weight: 500;
+				line-height: 1.45
+			}
+
+			.viewer-meta {
+				font-size: 13px;
+				color: var(--muted)
+			}
+
+			@supports (corner-shape:squircle) {
+				.image-grid>div>:only-child {
+					border-radius: 38px;
+					corner-shape: squircle
+				}
+			}
+
+			@media(max-width:576px) {
+				.image-sort {
+					width: 100% !important
+				}
+			}
+
+			/* Equal-height cards: long text is cut off with "…" */
+			#grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+				grid-auto-rows: 1fr;
+				gap: 16px;
+				margin: 0
+			}
+
+			#grid>div {
+				width: auto;
+				max-width: none;
+				margin: 0;
+				padding: 0
+			}
+
+			#grid>div>:only-child {
+				display: flex;
+				flex-direction: column
+			}
+
+			#grid img {
+				flex: 0 0 auto
+			}
+
+			#grid p:not(.small) {
+				display: -webkit-box;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+				overflow: hidden;
+				overflow-wrap: anywhere;
+				line-height: 1.45;
+				min-height: 2.9em
+			}
+
+			#grid :is(.small, small, time) {
+				display: block;
+				max-width: 100%;
+				overflow: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis
+			}
+
+			/* Round frosted select button on each image */
+			#grid>div>:only-child {
+				position: relative
+			}
+
+			#grid .form-check {
+				position: static;
+				margin: 0;
+				padding: 0;
+				min-height: 0
+			}
+
+			#grid input[type=checkbox] {
+				-webkit-appearance: none;
+				appearance: none;
+				position: absolute;
+				z-index: 2;
+				top: 12px;
+				right: 12px;
+				float: none;
+				width: 34px;
+				height: 34px;
+				margin: 0;
+				border: 2px solid #fff;
+				border-radius: 50%;
+				background: rgba(0, 0, 0, .25);
+				-webkit-backdrop-filter: blur(12px) saturate(160%);
+				backdrop-filter: blur(12px) saturate(160%);
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+				cursor: pointer
+			}
+
+			#grid input[type=checkbox]:checked {
+				background: #0071e3
+			}
+
+			#grid input[type=checkbox]:checked::after {
+				content: "";
+				position: absolute;
+				top: 6px;
+				left: 11px;
+				width: 8px;
+				height: 15px;
+				border: solid #fff;
+				border-width: 0 2.5px 2.5px 0;
+				transform: rotate(45deg)
+			}
+
+			#grid input[type=checkbox]:focus-visible {
+				outline: 3px solid #0071e3;
+				outline-offset: 2px
+			}
+
+			/* If the checkbox sits in a text label, hide the words and keep the circle */
+			#grid label:has(>input[type=checkbox]):not(:has(img)) {
+				position: absolute;
+				z-index: 2;
+				top: 12px;
+				right: 12px;
+				width: 34px;
+				height: 34px;
+				margin: 0;
+				padding: 0;
+				font-size: 0
+			}
+
+			#grid label:has(>input[type=checkbox]):not(:has(img))>input {
+				top: 0;
+				right: 0
+			}
+
+			#grid .form-check input+label {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%)
+			}
+
+			/* Spacing and toolbar */
+			main {
+				padding-top: 32px;
+				padding-bottom: 64px !important
+			}
+
+			main h1 {
+				margin: 0 0 8px
+			}
+
+			.page-head {
+				margin-bottom: 32px
+			}
+
+			.image-toolbar {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 12px;
+				margin-bottom: 24px
+			}
+
+			.image-search {
+				flex: 1 1 240px;
+				max-width: 360px;
+				padding-inline: 16px
+			}
+
+			.image-sort {
+				width: auto;
+				min-width: 170px
+			}
+
+			.toolbar-actions {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				gap: 12px;
+				margin-left: auto
+			}
+
+			.toolbar-actions .btn {
+				min-height: 48px;
+				padding-inline: 22px
+			}
+
+			.toolbar-actions [hidden] {
+				display: none !important
+			}
+
+			.btn-delete,
+			.btn-delete:hover,
+			.btn-delete:focus,
+			.btn-delete:disabled {
+				border: 0;
+				background: #d70015;
+				color: #fff
+			}
+
+			#grid {
+				gap: 20px
+			}
+
+			@media(max-width:576px) {
+				.image-search {
+					max-width: none;
+					flex-basis: 100%
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+
+		<header class="topbar sticky-top">
+			<div class="container">
+
+				<div class="d-flex justify-content-between align-items-center py-2">
+
+					<a class="brand text-decoration-none" href="admin-dashboard.html">
+						Captioner
+						<span class="small text-soft fw-normal">/ Admin</span>
+					</a>
+
+					<button class="nav-icon" id="logout" type="button" aria-label="Log out" title="Log out">
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
+						</svg>
+					</button>
+
+				</div>
+
+				<!-- ADMIN NAVIGATION -->
+				<nav class="admin-nav d-flex overflow-auto text-nowrap" aria-label="Admin navigation">
+					<a href="admin-dashboard.html">Overview</a>
+					<a href="admin-users.html">Users</a>
+					<a href="admin-images.html" aria-current="page">Images</a>
+					<a href="admin-history.html">History</a>
+					<a href="admin-datasets.html">Datasets</a>
+				</nav>
+
+			</div>
+		</header>
+
+		<main class="container pb-4">
+
+			<div class="alert d-none py-2 small" id="alert" role="alert"></div>
+
+			<section>
+
+				<div class="page-head">
+
+					<h1 class="mb-2">Image management</h1>
+
+					<p class="text-soft mb-0">View, search, and manage images uploaded by users.</p>
+
+					<p class="text-soft mb-0" id="count" aria-live="polite"></p>
+				</div>
+
+				<div class="image-toolbar">
+					<input class="form-control image-search" id="search" type="search" placeholder="Search email or caption" aria-label="Search email or caption">
+
+					<select class="form-select image-sort" id="sort" aria-label="Sort images">
+						<option value="newest">Newest first</option>
+						<option value="oldest">Oldest first</option>
+					</select>
+
+					<div class="toolbar-actions">
+						<button class="btn btn-outline" id="selectAll" type="button" disabled>Select all</button>
+						<button class="btn btn-outline" id="deselectAll" type="button" disabled>Deselect all</button>
+						<button class="btn btn-delete" id="deleteSelected" type="button" disabled hidden>Delete all</button>
+					</div>
+				</div>
+
+				<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 image-grid" id="grid"></div>
+
+				<p class="empty-message mt-3" id="empty" hidden>
+					No images found.
+				</p>
+
+			</section>
+
+		</main>
+
+		<!-- Image viewer -->
+		<dialog class="box admin-dialog image-viewer" id="viewer" aria-label="Image details">
+
+			<img class="mb-3" id="viewerImage" alt="">
+
+			<p class="viewer-caption mb-2" id="viewerCaption"></p>
+
+			<p class="viewer-meta text-break mb-3" id="viewerMeta"></p>
+
+			<form method="dialog" class="text-end">
+				<button class="btn btn-outline">Close</button>
+			</form>
+
+		</dialog>
+
+		<!-- Delete confirmation -->
+		<dialog class="box admin-dialog" id="dialog" aria-labelledby="dialogTitle" style="max-width: min(360px, 92vw)">
+
+			<form method="dialog">
+
+				<h2 class="mb-2" id="dialogTitle"></h2>
+
+				<p class="text-soft mb-4">
+					The image and its caption record will be permanently deleted.
+				</p>
+
+				<div class="d-flex justify-content-end gap-2">
+
+					<button class="btn btn-outline" value="cancel" autofocus>
+						Cancel
+					</button>
+
+					<button class="btn btn-accent" value="confirm">
+						Delete
+					</button>
+
+				</div>
+
+			</form>
+
+		</dialog>
+
+		<script src="js/config.js"></script>
+		<script src="js/admin-images.js"></script>
+		<script>
+			(() => {
+				const $ = id => document.getElementById(id);
+				const grid = $('grid');
+				const boxes = () => [...grid.querySelectorAll('input[type="checkbox"]')];
+				const update = () => {
+					const all = boxes();
+					const picked = all.filter(box => box.checked).length;
+					$('selectAll').disabled = !all.length || picked === all.length;
+					$('deselectAll').disabled = !picked;
+					$('deleteSelected').hidden = !all.length || picked !== all.length;
+				};
+				// Click each box so admin-images.js records the change itself
+				const setAll = checked => {
+					const total = boxes().length;
+					for (let i = 0; i < total; i++) {
+						const box = boxes()[i];
+						if (box && box.checked !== checked) box.click();
+					}
+					update();
+				};
+				$('selectAll').addEventListener('click', () => setAll(true));
+				$('deselectAll').addEventListener('click', () => setAll(false));
+				grid.addEventListener('change', update);
+				new MutationObserver(update).observe(grid, {
+					childList: true,
+					subtree: true
+				});
+				new MutationObserver(update).observe($('deleteSelected'), {
+					attributes: true,
+					attributeFilter: ['disabled']
+				});
+				update();
+			})();
+		</script>
+
+	</body>
 </html>

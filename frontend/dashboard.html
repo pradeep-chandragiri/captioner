@@ -1,210 +1,636 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dashboard | Captioner</title>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="css/theme.css" rel="stylesheet">
-<link href="css/dashboard.css" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--text:#1d1d1f;--muted:#6e6e73;--border:#d2d2d7;--accent:#0071e3;--accent-hover:#0077ed;--font:Jost,-apple-system,"Segoe UI",sans-serif;--bs-body-font-family:var(--font);--bs-body-bg:#f5f5f7;--bs-body-color:#1d1d1f}
-body{background:var(--bg);color:var(--text);font-family:var(--font)}
-.topbar{background:rgba(251,251,253,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
-h1{font-size:clamp(32px,5vw,52px);font-weight:600;margin:32px 0 8px}
-h1 span{background:linear-gradient(90deg,#0066cc,#5e5ce6,#a23ad6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.box{border:0;border-radius:28px;background:#fff}
-.tile{padding:24px;min-width:0}
-.tile h2{font-size:22px;font-weight:600;margin:0 0 4px}
-.btn{min-height:44px;border-radius:99px;font-weight:500}
-.btn-outline{border:1px solid var(--border)}
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>Dashboard | Captioner</title>
+		<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link href="css/theme.css" rel="stylesheet">
+		<link href="css/dashboard.css" rel="stylesheet">
 
-.dropzone{aspect-ratio:auto;height:380px;border:2px dashed #c7c7cc;border-radius:22px;background:var(--bg)}
-.dropzone:hover,.dropzone.dragging{border-color:var(--accent);background:#eef6ff}
-.dropzone-icon{color:var(--accent)}
-.studio.active>section:first-child,#stage{display:none}
-.studio.active #stage{display:block;animation:rise .6s both}
-@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #f5f5f7;
+				--surface: #fff;
+				--text: #1d1d1f;
+				--muted: #6e6e73;
+				--border: #d2d2d7;
+				--accent: #0071e3;
+				--accent-hover: #0077ed;
+				--font: Jost, -apple-system, "Segoe UI", sans-serif;
+				--bs-body-font-family: var(--font);
+				--bs-body-bg: #f5f5f7;
+				--bs-body-color: #1d1d1f
+			}
 
-.thinking,.reveal{display:none}
-.studio[data-state="busy"] #stage{padding:10px}
-.studio[data-state="busy"] .thinking{display:grid}
-.studio[data-state="done"] .reveal{display:block;animation:rise .7s both}
-.thinking{position:relative;place-items:center;height:min(560px,70vh);min-height:340px;overflow:hidden;border-radius:24px;background:#111;text-align:center}
-#thinkImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.frost{position:absolute;inset:0;background:rgba(20,20,30,.3);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
-.streaks{position:absolute;inset:-20%;transform:rotate(-14deg);pointer-events:none}
-.streaks i{position:absolute;left:0;width:55%;height:70px;border-radius:50%;filter:blur(30px);opacity:.75;mix-blend-mode:screen;animation:sweep 2.6s cubic-bezier(.6,0,.3,1) infinite}
-.streaks i:nth-child(1){top:24%;background:#64d2ff}
-.streaks i:nth-child(2){top:46%;background:#bf5af2;animation-delay:.5s}
-.streaks i:nth-child(3){top:68%;background:#ff6b6b;animation-delay:1s}
-@keyframes sweep{from{transform:translateX(-120%) scaleX(.6)}50%{transform:translateX(60%) scaleX(1.6)}to{transform:translateX(240%) scaleX(.6)}}
-#status{position:relative;margin:0;padding:0 20px;color:#fff;font-size:clamp(20px,3vw,30px);font-weight:500;text-shadow:0 2px 16px rgba(0,0,0,.5)}
-#status.swap{animation:blurIn .6s both}
-@keyframes blurIn{from{opacity:0;filter:blur(12px);transform:translateX(-36px) scaleX(1.15)}}
-#stageImage{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:22px;background:var(--bg)}
-#caption{font-size:22px;line-height:1.4}
+			body {
+				background: var(--bg);
+				color: var(--text);
+				font-family: var(--font)
+			}
 
-.insights{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:992px){
-.insights{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"metrics objects" "metrics coverage"}
-.g-metrics{grid-area:metrics}.g-objects{grid-area:objects}.g-coverage{grid-area:coverage}
-}
+			.topbar {
+				background: rgba(251, 251, 253, .72);
+				-webkit-backdrop-filter: saturate(180%) blur(20px);
+				backdrop-filter: saturate(180%) blur(20px);
+				border-bottom: 1px solid rgba(0, 0, 0, .08)
+			}
 
-.g-metrics{display:flex;flex-direction:column}
-#metricsChart{position:relative;flex:1;min-height:320px;margin-top:16px}
-#metricsChart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#metricsChart .line{filter:drop-shadow(0 16px 12px rgba(94,92,230,.45))}
-#metricsChart .value{fill:#1d1d1f;font-size:20px;font-weight:600}
-#metricsChart .name{fill:#6e6e73;font-size:12px}
+			h1 {
+				font-size: clamp(32px, 5vw, 52px);
+				font-weight: 600;
+				margin: 32px 0 8px
+			}
 
-.g-objects{background:linear-gradient(150deg,#e8f6ff,#f4ecff 55%,#ffeef2)}
-#objectList{display:flex;flex-wrap:wrap;gap:10px}
-.object-item{--c:#0071e3;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:#fff;font-weight:500}
-.object-item::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
-.object-item:nth-child(4n+2){--c:#5e5ce6}.object-item:nth-child(4n+3){--c:#ff375f}.object-item:nth-child(4n){--c:#ff9f0a}
+			h1 span {
+				background: linear-gradient(90deg, #0066cc, #5e5ce6, #a23ad6);
+				-webkit-background-clip: text;
+				background-clip: text;
+				color: transparent
+			}
 
-.coverage{width:100%;border-collapse:collapse}
-.coverage th,.coverage td{padding:10px 8px;border-bottom:1px solid #e8e8ed}
-.coverage th{color:var(--muted);font-weight:500;font-size:14px}
-.badge-match,.badge-miss{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap}
-.badge-match{background:#e3f6e8;color:#1d7a35}
-.badge-miss{background:#fff0e0;color:#a14d00}
-.thumb{width:52px;height:52px;border-radius:14px;object-fit:cover}
-@supports (corner-shape:squircle){.box{border-radius:44px;corner-shape:squircle}.dropzone,.thinking,#stageImage{border-radius:36px;corner-shape:squircle}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* History cards */
-.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.history-card{display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:24px;transition:transform .25s,box-shadow .25s}
-.history-card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.09)}
-.history-card .photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e8e8ed}
-.history-card .body{display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 18px 18px}
-.history-card p{display:-webkit-box;margin:0;overflow:hidden;font-weight:500;line-height:1.45;-webkit-box-orient:vertical;-webkit-line-clamp:3}
-.history-card time{color:#6e6e73;font-size:13px}
-@supports (corner-shape:squircle){.history-card{border-radius:38px;corner-shape:squircle}}
-</style>
-</head>
-<body>
-<header class="topbar sticky-top">
-  <nav class="container d-flex justify-content-between align-items-center" aria-label="Main navigation">
-    <a class="brand" href="dashboard.html">Captioner</a>
-    <div class="d-flex gap-2">
-      <a class="nav-icon" href="#history" aria-label="Caption history"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></a>
-      <a class="nav-icon" href="profile.html" aria-label="Profile"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-6 8-6s7 1 8 6"/></svg></a>
-      <button class="nav-icon" id="logout" type="button" aria-label="Log out"><svg class="icon" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
-    </div>
-  </nav>
-</header>
-<h1></h1>
-<main class="container pb-4 d-grid gap-3">
+			.box {
+				border: 0;
+				border-radius: 28px;
+				background: #fff
+			}
 
-  <div class="studio" id="studio">
-    <section class="box tile">
-      <label class="dropzone" id="dropzone">
-        <input class="visually-hidden" id="fileInput" type="file" accept="image/jpeg,image/png,image/webp">
-        <span id="emptyState" class="text-center p-3">
-          <svg class="icon dropzone-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
-          <span class="d-block mt-3 fs-5 fw-medium">Drop a photo or click to choose</span>
-          <span class="d-block small text-soft mt-1">JPG, PNG or WebP · Maximum 5 MB</span>
-        </span>
-        <img id="preview" alt="Selected image preview" hidden>
-      </label>
-      <div class="alert alert-danger py-2 small mt-3 mb-0 d-none" id="alert" role="alert"></div>
-      <div class="d-grid mt-3"><button class="btn btn-accent" id="generate" type="button" disabled>Generate caption</button></div>
-    </section>
+			.tile {
+				padding: 24px;
+				min-width: 0
+			}
 
-    <section class="box tile" id="stage" aria-live="polite">
-      <div class="thinking">
-        <img id="thinkImage" alt="">
-        <div class="frost"></div>
-        <div class="streaks" aria-hidden="true"><i></i><i></i><i></i></div>
-        <p id="status"></p>
-      </div>
-      <div class="reveal">
-        <img id="stageImage" alt="Your uploaded photo">
-        <div id="result" class="mt-3" hidden><p class="small text-soft mb-1">Caption</p><p class="fw-medium" id="caption"></p></div>
-        <div class="d-flex flex-wrap gap-2">
-          <button class="btn btn-accent px-4" id="download" type="button" hidden>Download</button>
-          <button class="btn btn-outline px-4" id="uploadNew" type="button">Upload new</button>
-        </div>
-      </div>
-    </section>
-  </div>
+			.tile h2 {
+				font-size: 22px;
+				font-weight: 600;
+				margin: 0 0 4px
+			}
 
-  <div class="insights">
-    <section class="box tile g-metrics">
-      <h2>Image metrics</h2>
-      <p class="small text-soft mb-0" id="metricsNote"></p>
-      <dl class="visually-hidden" id="metrics"></dl>
-      <div id="metricsChart" aria-hidden="true"></div>
-    </section>
-    <section class="box tile g-objects">
-      <h2>Detected objects</h2>
-      <p class="small text-soft">Found in your photo by Florence-2.</p>
-      <p class="small text-soft mb-0" id="objectNote"></p>
-      <div id="objectResults" hidden>
-        <p class="fw-medium">Objects detected: <span id="objectCount">0</span></p>
-        <div id="objectList"></div>
-      </div>
-    </section>
-    <section class="box tile g-coverage">
-      <h2>Object coverage</h2>
-      <p class="small text-soft">Which detected objects the caption mentions.</p>
-      <div class="table-responsive"><table class="coverage" id="matrix" aria-label="Object coverage"></table></div>
-    </section>
-  </div>
+			.btn {
+				min-height: 44px;
+				border-radius: 99px;
+				font-weight: 500
+			}
 
-<section id="history" class="mt-3" style="scroll-margin-top:72px">
-  <h2 class="h4 fw-semibold mb-3">Caption history</h2>
-  <div class="history-grid" id="historyBody"></div>
-  <p class="box text-soft text-center py-5 mb-0" id="historyEmpty" hidden>No captions yet.</p>
-</section>
-</main>
+			.btn-outline {
+				border: 1px solid var(--border)
+			}
 
-<script src="js/config.js"></script>
-<script src="js/insights.js"></script>
-<script src="js/dashboard.js"></script>
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
-  const studio = $('studio'), preview = $('preview'), generate = $('generate'), status = $('status');
-  const steps = ['Reading your photo…', 'Looking for objects…', 'Choosing the words…', 'Polishing the caption…'];
-  let timer;
+			.dropzone {
+				aspect-ratio: auto;
+				height: 380px;
+				border: 2px dashed #c7c7cc;
+				border-radius: 22px;
+				background: var(--bg)
+			}
 
-  const say = text => {
-    status.textContent = text;
-    status.classList.remove('swap');
-    void status.offsetWidth;
-    status.classList.add('swap');
-  };
+			.dropzone:hover,
+			.dropzone.dragging {
+				border-color: var(--accent);
+				background: #eef6ff
+			}
 
-  const setState = state => {
-    clearInterval(timer);
-    studio.dataset.state = state;
-    studio.classList.toggle('active', state !== 'error');
-    if (state !== 'busy') return;
-    let i = 0;
-    say(steps[0]);
-    timer = setInterval(() => {
-      if (i < steps.length - 1) say(steps[++i]);
-    }, 2500);
-  };
+			.dropzone-icon {
+				color: var(--accent)
+			}
 
-  preview.addEventListener('load', () => {
-    $('stageImage').src = $('thinkImage').src = preview.src;
-    if (!generate.disabled) generate.click();
-  });
-  generate.addEventListener('click', () => setState('busy'));
-  $('uploadNew').addEventListener('click', () => $('fileInput').click());
+			.studio.active>section:first-child,
+			#stage {
+				display: none
+			}
 
-  new MutationObserver(() => {
-    if (!$('result').hidden) setState('done');
-  }).observe($('result'), { attributes: true });
-  new MutationObserver(() => {
-    if (!$('alert').classList.contains('d-none')) setState('error');
-  }).observe($('alert'), { attributes: true });
-})();
-</script>
-</body>
+			.studio.active #stage {
+				display: block;
+				animation: rise .6s both
+			}
+
+			@keyframes rise {
+				from {
+					opacity: 0;
+					transform: translateY(16px) scale(.98)
+				}
+			}
+
+			.thinking,
+			.reveal {
+				display: none
+			}
+
+			.studio[data-state="busy"] #stage {
+				padding: 10px
+			}
+
+			.studio[data-state="busy"] .thinking {
+				display: grid
+			}
+
+			.studio[data-state="done"] .reveal {
+				display: block;
+				animation: rise .7s both
+			}
+
+			.thinking {
+				position: relative;
+				place-items: center;
+				height: min(560px, 70vh);
+				min-height: 340px;
+				overflow: hidden;
+				border-radius: 24px;
+				background: #111;
+				text-align: center
+			}
+
+			#thinkImage {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				object-fit: cover
+			}
+
+			.frost {
+				position: absolute;
+				inset: 0;
+				background: rgba(20, 20, 30, .3);
+				-webkit-backdrop-filter: blur(22px) saturate(160%);
+				backdrop-filter: blur(22px) saturate(160%)
+			}
+
+			.streaks {
+				position: absolute;
+				inset: -20%;
+				transform: rotate(-14deg);
+				pointer-events: none
+			}
+
+			.streaks i {
+				position: absolute;
+				left: 0;
+				width: 55%;
+				height: 70px;
+				border-radius: 50%;
+				filter: blur(30px);
+				opacity: .75;
+				mix-blend-mode: screen;
+				animation: sweep 2.6s cubic-bezier(.6, 0, .3, 1) infinite
+			}
+
+			.streaks i:nth-child(1) {
+				top: 24%;
+				background: #64d2ff
+			}
+
+			.streaks i:nth-child(2) {
+				top: 46%;
+				background: #bf5af2;
+				animation-delay: .5s
+			}
+
+			.streaks i:nth-child(3) {
+				top: 68%;
+				background: #ff6b6b;
+				animation-delay: 1s
+			}
+
+			@keyframes sweep {
+				from {
+					transform: translateX(-120%) scaleX(.6)
+				}
+
+				50% {
+					transform: translateX(60%) scaleX(1.6)
+				}
+
+				to {
+					transform: translateX(240%) scaleX(.6)
+				}
+			}
+
+			#status {
+				position: relative;
+				margin: 0;
+				padding: 0 20px;
+				color: #fff;
+				font-size: clamp(20px, 3vw, 30px);
+				font-weight: 500;
+				text-shadow: 0 2px 16px rgba(0, 0, 0, .5)
+			}
+
+			#status.swap {
+				animation: blurIn .6s both
+			}
+
+			@keyframes blurIn {
+				from {
+					opacity: 0;
+					filter: blur(12px);
+					transform: translateX(-36px) scaleX(1.15)
+				}
+			}
+
+			#stageImage {
+				display: block;
+				width: 100%;
+				max-height: 520px;
+				object-fit: contain;
+				border-radius: 22px;
+				background: var(--bg)
+			}
+
+			#caption {
+				font-size: 22px;
+				line-height: 1.4
+			}
+
+			.insights {
+				display: grid;
+				gap: 16px;
+				grid-template-columns: minmax(0, 1fr)
+			}
+
+			@media(min-width:992px) {
+				.insights {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+					grid-template-areas: "metrics objects" "metrics coverage"
+				}
+
+				.g-metrics {
+					grid-area: metrics
+				}
+
+				.g-objects {
+					grid-area: objects
+				}
+
+				.g-coverage {
+					grid-area: coverage
+				}
+			}
+
+			.g-metrics {
+				display: flex;
+				flex-direction: column
+			}
+
+			#metricsChart {
+				position: relative;
+				flex: 1;
+				min-height: 320px;
+				margin-top: 16px
+			}
+
+			#metricsChart svg {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				overflow: visible
+			}
+
+			#metricsChart .line {
+				filter: drop-shadow(0 16px 12px rgba(94, 92, 230, .45))
+			}
+
+			#metricsChart .value {
+				fill: #1d1d1f;
+				font-size: 20px;
+				font-weight: 600
+			}
+
+			#metricsChart .name {
+				fill: #6e6e73;
+				font-size: 12px
+			}
+
+			.g-objects {
+				background: linear-gradient(150deg, #e8f6ff, #f4ecff 55%, #ffeef2)
+			}
+
+			#objectList {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px
+			}
+
+			.object-item {
+				--c: #0071e3;
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				padding: 8px 16px;
+				border-radius: 99px;
+				background: #fff;
+				font-weight: 500
+			}
+
+			.object-item::before {
+				content: "";
+				width: 10px;
+				height: 10px;
+				border-radius: 50%;
+				background: var(--c)
+			}
+
+			.object-item:nth-child(4n+2) {
+				--c: #5e5ce6
+			}
+
+			.object-item:nth-child(4n+3) {
+				--c: #ff375f
+			}
+
+			.object-item:nth-child(4n) {
+				--c: #ff9f0a
+			}
+
+			.coverage {
+				width: 100%;
+				border-collapse: collapse
+			}
+
+			.coverage th,
+			.coverage td {
+				padding: 10px 8px;
+				border-bottom: 1px solid #e8e8ed
+			}
+
+			.coverage th {
+				color: var(--muted);
+				font-weight: 500;
+				font-size: 14px
+			}
+
+			.badge-match,
+			.badge-miss {
+				display: inline-block;
+				padding: 3px 12px;
+				border-radius: 99px;
+				font-size: 13px;
+				font-weight: 500;
+				white-space: nowrap
+			}
+
+			.badge-match {
+				background: #e3f6e8;
+				color: #1d7a35
+			}
+
+			.badge-miss {
+				background: #fff0e0;
+				color: #a14d00
+			}
+
+			.thumb {
+				width: 52px;
+				height: 52px;
+				border-radius: 14px;
+				object-fit: cover
+			}
+
+			@supports (corner-shape:squircle) {
+				.box {
+					border-radius: 44px;
+					corner-shape: squircle
+				}
+
+				.dropzone,
+				.thinking,
+				#stageImage {
+					border-radius: 36px;
+					corner-shape: squircle
+				}
+			}
+
+			@media(prefers-reduced-motion:reduce) {
+				* {
+					animation: none !important;
+					transition: none !important
+				}
+			}
+
+			/* History cards */
+			.history-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+				gap: 16px
+			}
+
+			.history-card {
+				display: flex;
+				flex-direction: column;
+				overflow: hidden;
+				background: #fff;
+				border-radius: 24px;
+				transition: transform .25s, box-shadow .25s
+			}
+
+			.history-card:hover {
+				transform: translateY(-4px);
+				box-shadow: 0 16px 36px rgba(0, 0, 0, .09)
+			}
+
+			.history-card .photo {
+				display: block;
+				width: 100%;
+				aspect-ratio: 4/3;
+				object-fit: cover;
+				background: #e8e8ed
+			}
+
+			.history-card .body {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 16px 18px 18px
+			}
+
+			.history-card p {
+				display: -webkit-box;
+				margin: 0;
+				overflow: hidden;
+				font-weight: 500;
+				line-height: 1.45;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 3
+			}
+
+			.history-card time {
+				color: #6e6e73;
+				font-size: 13px
+			}
+
+			@supports (corner-shape:squircle) {
+				.history-card {
+					border-radius: 38px;
+					corner-shape: squircle
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header class="topbar sticky-top">
+
+			<nav class="container d-flex justify-content-between align-items-center" aria-label="Main navigation">
+				<a class="brand" href="dashboard.html">Captioner</a>
+
+				<div class="d-flex gap-2">
+					<a class="nav-icon" href="#history" aria-label="Caption history">
+                        <svg class="icon" viewBox="0 0 24 24">
+							<circle cx="12" cy="12" r="9" />
+							<path d="M12 7v5l3 2" />
+						</svg>
+                    </a>
+					<a class="nav-icon" href="profile.html" aria-label="Profile">
+                        <svg class="icon" viewBox="0 0 24 24">
+							<circle cx="12" cy="8" r="4" />
+							<path d="M4 21c1-5 5-6 8-6s7 1 8 6" />
+						</svg>
+                    </a>
+					<button class="nav-icon" id="logout" type="button" aria-label="Log out">
+                        <svg class="icon" viewBox="0 0 24 24">
+							<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
+						</svg>
+                    </button>
+
+				</div>
+			</nav>
+		</header>
+
+		<h1></h1>
+
+		<main class="container pb-4 d-grid gap-3">
+
+			<div class="studio" id="studio">
+				<section class="box tile">
+
+					<label class="dropzone" id="dropzone">
+						<input class="visually-hidden" id="fileInput" type="file" accept="image/jpeg,image/png,image/webp">
+
+						<span id="emptyState" class="text-center p-3">
+							<svg class="icon dropzone-icon" viewBox="0 0 24 24">
+								<rect x="3" y="4" width="18" height="16" rx="3" />
+								<circle cx="8.5" cy="9.5" r="1.5" />
+								<path d="m4 18 5-5 4 4 3-3 4 4" />
+							</svg>
+							<span class="d-block mt-3 fs-5 fw-medium">Drop a photo or click to choose</span>
+							<span class="d-block small text-soft mt-1">JPG, PNG or WebP · Maximum 5 MB</span>
+						</span>
+
+						<img id="preview" alt="Selected image preview" hidden>
+
+					</label>
+
+					<div class="alert alert-danger py-2 small mt-3 mb-0 d-none" id="alert" role="alert"></div>
+
+					<div class="d-grid mt-3">
+                        <button class="btn btn-accent" id="generate" type="button" disabled>Generate caption</button>
+                    </div>
+                    
+				</section>
+
+				<section class="box tile" id="stage" aria-live="polite">
+					<div class="thinking">
+						<img id="thinkImage" alt="">
+						<div class="frost"></div>
+						<div class="streaks" aria-hidden="true"><i></i><i></i><i></i></div>
+						<p id="status"></p>
+					</div>
+					<div class="reveal">
+						<img id="stageImage" alt="Your uploaded photo">
+						<div id="result" class="mt-3" hidden>
+							<p class="small text-soft mb-1">Caption</p>
+							<p class="fw-medium" id="caption"></p>
+						</div>
+						<div class="d-flex flex-wrap gap-2">
+							<button class="btn btn-accent px-4" id="download" type="button" hidden>Download</button>
+							<button class="btn btn-outline px-4" id="uploadNew" type="button">Upload new</button>
+						</div>
+					</div>
+				</section>
+			</div>
+
+			<div class="insights">
+				<section class="box tile g-metrics">
+					<h2>Image metrics</h2>
+					<p class="small text-soft mb-0" id="metricsNote"></p>
+					<dl class="visually-hidden" id="metrics"></dl>
+					<div id="metricsChart" aria-hidden="true"></div>
+				</section>
+				<section class="box tile g-objects">
+					<h2>Detected objects</h2>
+					<p class="small text-soft">Found in your photo by Florence-2.</p>
+					<p class="small text-soft mb-0" id="objectNote"></p>
+					<div id="objectResults" hidden>
+						<p class="fw-medium">Objects detected: <span id="objectCount">0</span></p>
+						<div id="objectList"></div>
+					</div>
+				</section>
+				<section class="box tile g-coverage">
+					<h2>Object coverage</h2>
+					<p class="small text-soft">Which detected objects the caption mentions.</p>
+					<div class="table-responsive">
+						<table class="coverage" id="matrix" aria-label="Object coverage"></table>
+					</div>
+				</section>
+			</div>
+
+			<section id="history" class="mt-3" style="scroll-margin-top:72px">
+				<h2 class="h4 fw-semibold mb-3">Caption history</h2>
+				<div class="history-grid" id="historyBody"></div>
+				<p class="box text-soft text-center py-5 mb-0" id="historyEmpty" hidden>No captions yet.</p>
+			</section>
+		</main>
+
+		<script src="js/config.js"></script>
+		<script src="js/insights.js"></script>
+		<script src="js/dashboard.js"></script>
+		<script>
+			(() => {
+				const $ = id => document.getElementById(id);
+				const studio = $('studio'),
+					preview = $('preview'),
+					generate = $('generate'),
+					status = $('status');
+				const steps = ['Reading your photo…', 'Looking for objects…', 'Choosing the words…', 'Polishing the caption…'];
+				let timer;
+				const say = text => {
+					status.textContent = text;
+					status.classList.remove('swap');
+					void status.offsetWidth;
+					status.classList.add('swap');
+				};
+				const setState = state => {
+					clearInterval(timer);
+					studio.dataset.state = state;
+					studio.classList.toggle('active', state !== 'error');
+					if (state !== 'busy') return;
+					let i = 0;
+					say(steps[0]);
+					timer = setInterval(() => {
+						if (i < steps.length - 1) say(steps[++i]);
+					}, 2500);
+				};
+				preview.addEventListener('load', () => {
+					$('stageImage').src = $('thinkImage').src = preview.src;
+					if (!generate.disabled) generate.click();
+				});
+				generate.addEventListener('click', () => setState('busy'));
+				$('uploadNew').addEventListener('click', () => $('fileInput').click());
+				new MutationObserver(() => {
+					if (!$('result').hidden) setState('done');
+				}).observe($('result'), {
+					attributes: true
+				});
+				new MutationObserver(() => {
+					if (!$('alert').classList.contains('d-none')) setState('error');
+				}).observe($('alert'), {
+					attributes: true
+				});
+			})();
+		</script>
+	</body>
 </html>
